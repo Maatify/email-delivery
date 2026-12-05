@@ -16,7 +16,7 @@ see [release preparation](docs/release-preparation.md) for qualification and pub
   because 7.4.0 reports itself as 7.3.0 and its tag was moved (7.4.0 itself is not affected). Details, sources and which
   advisories the transport can reach: the
   [transport book](docs/book/transport.md#phpmailer-741-or-later) and
-  [ADR-013](docs/ADR-013-PHPMailer-Security-Floor.md) (awaiting owner acceptance).
+  [ADR-013](docs/ADR-013-PHPMailer-Security-Floor.md) (accepted by the owner).
 
 ### Changed
 - An application that requires PHPMailer 6.x (for example `^6.9`) can no longer install the next release of this

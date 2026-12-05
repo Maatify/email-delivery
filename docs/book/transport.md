@@ -58,7 +58,7 @@ and on the latest 7.x, and checks the delivered sender, recipient, Reply-To, UTF
 ## PHPMailer 7.4.1 or later — Unreleased
 
 Unreleased `main` declares `phpmailer/phpmailer` `^7.4.1` ([ADR-013](../ADR-013-PHPMailer-Security-Floor.md),
-awaiting owner acceptance). PHPMailer 7.4.0 is the first release that fixes eight security advisories affecting every
+accepted by the owner). PHPMailer 7.4.0 is the first release that fixes eight security advisories affecting every
 earlier release (here: 6.x and 7.0.0–7.3.0), and PHPMailer published no 6.x release with those fixes (6.12.0 is the
 last 6.x release), so a range that keeps 6.x cannot be secure. There are two floors. The security-fix floor is 7.4.0,
 and 7.4.0 itself is not affected. The accepted floor, where this package's range starts, is 7.4.1: the code of the two
