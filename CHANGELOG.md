@@ -44,7 +44,9 @@ Published dates below use the corresponding GitHub Release publication date in U
   transport gives itself, used as the domain of the generated `Message-ID` and as the `EHLO`/`HELO` name. The default is
   unchanged by the owner's decision: left null, the transport does not touch PHPMailer's `Hostname`, so both still come from
   PHPMailer's own choice, `SERVER_NAME` or, in a worker, the machine's own name, which can therefore appear in the `Message-ID`
-  of every message and in `EHLO`. Setting it is recommended, for example to the sender's domain. An explicit value must be an
+  of every message and in `EHLO`. Setting it is recommended, for example to the sender's domain or a subdomain of it; when sending through a provider that also hosts
+  the sender's domain, prefer a subdomain you control that is not hosted there as email, because some servers refuse a client whose
+  `EHLO` names one of their hosted domains (send a test message and check the `Message-ID` and `Received` headers first). An explicit value must be an
   ASCII fully qualified domain name of at least two labels and is stored in lower case; a Unicode name is converted to ASCII when
   `ext-intl` is loaded (the check runs on the ASCII result) and rejected otherwise; anything else, including a single label, an IP address or literal, a trailing dot
   and whitespace (not trimmed), throws `InvalidArgumentException` at construction. No change to `EmailTransportInterface`, the

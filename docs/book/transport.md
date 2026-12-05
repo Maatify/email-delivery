@@ -29,12 +29,19 @@ the argument of `EHLO` (and of `HELO`, when the server rejects `EHLO`). It picks
 request), the machine's own name. **By default the transport leaves this as it is, so the machine's own name can appear in
 the `Message-ID` of every message you send and in the `EHLO` sent to the SMTP server.** Set the optional `hostname`
 ([ADR-014](../ADR-014-Transport-Host-Identity.md), accepted by the owner) to avoid that, for example to the
-sender's domain:
+sender's domain or a subdomain of it (see *Choosing the value* below):
 
 | Configuration | Message-ID domain and EHLO/HELO name |
 | --- | --- |
 | `hostname=null` (the default) | unchanged: PHPMailer's own choice, `SERVER_NAME` or the machine's own name |
 | `hostname='mail.example.com'` | that name, lower case, in both places |
+
+**Choosing the value.** Some servers refuse a client whose `EHLO`/`HELO` names one of their own hosted domains. When you
+send through a provider's SMTP submission server that also hosts the sender's domain, prefer a subdomain you control that is
+not hosted there as email, for example `mailer.example.com`, over the sender's domain itself. Before relying on a value, send
+one test message through your server and check delivery, the `Message-ID` and the `Received` headers of what arrives. The relay
+may still record the client's IP address and reverse-DNS name in `Received`; that is outside this library's control. This is
+advice, not a guarantee: what a server accepts is its own policy, and the name you choose is also the SPF identity described below.
 
 `SERVER_NAME` and the machine's own name are not used when `hostname` is set. The name used is an ASCII fully qualified
 domain name of at least two labels, in lower case. A name with non-ASCII characters is first converted to its ASCII

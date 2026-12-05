@@ -145,8 +145,13 @@ this package's contract; read PHPMailer's 7.x upgrade notes if it uses PHPMailer
 No SQL change, and no change unless you opt in. Upgrading leaves the SMTP transport's choice of name as it was: the
 generated `Message-ID` domain and the `EHLO`/`HELO` name stay PHPMailer's own choice, `SERVER_NAME` or the machine's own name.
 The optional `EmailTransportConfigDTO::$hostname` replaces that name in both places and is recommended, for example set to
-the sender's domain, so that an internal host name does not reach every recipient. Before setting it:
+the sender's domain or a subdomain of it, so that an internal host name does not reach every recipient. Before setting it:
 
+- Some servers refuse a client whose `EHLO`/`HELO` names one of their own hosted domains. Through a provider's submission
+  server that also hosts the sender's domain, prefer a subdomain you control that is not hosted there as email, for example
+  `mailer.example.com`. Send one test message through your server and check delivery, the `Message-ID` and the `Received`
+  headers. The relay may still record the client's IP address and reverse-DNS name in `Received`, which the library does not
+  control. This is advice, not a guarantee.
 - A relay that allow-lists `EHLO` names, or that requires the name to resolve, must accept the name you choose; otherwise it
   can refuse the connection or the message, and `send()` then throws `EmailTransportException` as for any relay failure.
 - The `EHLO`/`HELO` name is also a separate SPF identity that receivers can check ([RFC 7208 section 2.3](https://www.rfc-editor.org/rfc/rfc7208.html#section-2.3) recommends it), so an
