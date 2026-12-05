@@ -2,7 +2,7 @@
 
 **Status:** ACCEPTED, not yet released. The owner accepted this ADR on 2026-12-05, including dropping PHPMailer 6.x for
 consumers (it changes a runtime dependency range). The owner also decided on 2026-12-05 that the next release is 1.4.0
-(a minor release, because the dependency contract narrows while the PHP requirement and the public API do not). This
+(a minor release: the dependency contract narrows while the PHP requirement and the public API do not). This
 records those decisions; the release authorization is a separate decision that this ADR does not make, and no version
 bump, tag or release is part of it. It is not shipped in any release.
 
@@ -73,8 +73,11 @@ Upstream had assigned no CVE identifiers when these were published (the 7.4.0 re
 ## Consequences
 
 - An application that requires PHPMailer 6.x (for example `^6.9`) cannot install the next release of this package until
-  it moves to `^7.4.1`. This is a deliberate narrowing, so it ships as a minor release, 1.4.0 (owner decision of 2026-12-05); a
-  patch release would let an installation with PHPMailer 6.x locked stay silently on 1.3.0.
+  it moves to `^7.4.1`. This is a deliberate narrowing. The release number, 1.4.0 (minor), is the owner's decision of 2026-12-05 and
+  reflects the nature of the change (a narrowed dependency contract; the PHP requirement and the public API are
+  unchanged). The number does not resolve the conflict: under any number, an installation whose own constraint allows
+  only PHPMailer 6.x stays on 1.3.0 (Composer resolves to the newest release it can satisfy, for example under
+  `maatify/email-delivery:^1.3`) until that constraint allows `^7.4.1`.
 - Published 1.3.0 keeps its `^6.9 || ^7.0` range and its advisories; releases are immutable.
 - When PHPMailer publishes a further security release, raise the floor and the guard's constants together.
 - Other direct dependencies also declare ranges whose lower end predates fixed versions (Twig `^3.0` is one).
