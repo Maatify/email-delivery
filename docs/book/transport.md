@@ -8,6 +8,7 @@ network boundary. It creates PHPMailer in exception mode, configures SMTP authen
 From/recipient, optional Reply-To, literal subject and HTML body, then calls `send()`. The published
 1.2.0 dependency accepts PHPMailer 6.9; the published 1.3.0 release adds PHPMailer 7 support.
 See the [1.3.0 publication record](../releases/1.3.0-publication.md) and [PHPMailer 6.9 and 7](#phpmailer-69-and-7).
+Unreleased `main` requires PHPMailer `^7.4.1`: see [PHPMailer 7.4.1 or later](#phpmailer-741-or-later).
 
 | Configuration | Actual behavior |
 | --- | --- |
@@ -51,3 +52,51 @@ changes too. What 7.x changes on the sending path, and why the transport is unaf
 
 The 1.3.0 CI sends through the transport to an isolated test SMTP server on PHPMailer 6.9.0
 and on the latest 7.x, and checks the delivered sender, recipient, Reply-To, UTF-8 subject, HTML body and `X-Mailer`.
+
+<a id="phpmailer-741-or-later"></a>
+
+## PHPMailer 7.4.1 or later — Unreleased
+
+Unreleased `main` declares `phpmailer/phpmailer` `^7.4.1` ([ADR-013](../ADR-013-PHPMailer-Security-Floor.md),
+accepted by the owner). PHPMailer 7.4.0 is the first release that fixes eight security advisories affecting every
+earlier release (here: 6.x and 7.0.0–7.3.0), and PHPMailer published no 6.x release with those fixes (6.12.0 is the
+last 6.x release), so a range that keeps 6.x cannot be secure. There are two floors. The security-fix floor is 7.4.0,
+and 7.4.0 itself is not affected. The accepted floor, where this package's range starts, is 7.4.1: the code of the two
+is the same for PHP 8.2 and later, but the 7.4.0 tree reports itself as 7.3.0 (`PHPMailer::VERSION` and the `X-Mailer`
+header) and its git tag was moved after Packagist indexed it, while 7.4.1 is the first release where the Packagist
+artifact, the tag and the runtime version string agree. PHPMailer 7.x needs the same PHP (5.5 or later), `ext-ctype`, `ext-filter` and `ext-hash` as 6.x,
+so the supported PHP 8.2+ range is unchanged, and the public transport contract (`EmailTransportInterface`,
+`SmtpEmailTransport`, `EmailTransportConfigDTO`) is unchanged.
+
+| Upstream advisory (fixed in 7.4.0) | Affects | Reachable through this transport? |
+| --- | --- | --- |
+| [GHSA-48ww-9fvv-776g](https://github.com/PHPMailer/PHPMailer/security/advisories/GHSA-48ww-9fvv-776g): data sent before TLS starts is read as session data after STARTTLS | all releases up to 7.3.0 | yes, with `encryption='tls'`: the fixed client aborts the connection instead |
+| [GHSA-jr68-w5cp-4rp7](https://github.com/PHPMailer/PHPMailer/security/advisories/GHSA-jr68-w5cp-4rp7): IDN domain punycoded with the wrong `CharSet` | 5.2.14 and later, up to 7.3.0 | only with a non-UTF-8 `charset`; the DTO default is `UTF-8` |
+| [GHSA-wpxm-6j67-ccr4](https://github.com/PHPMailer/PHPMailer/security/advisories/GHSA-wpxm-6j67-ccr4): display-name address injection in SMTPUTF8 mode | 6.10.0 up to 7.3.0 | narrowly, for the `From` display name: see [the display-name advisory](#display-name-advisory-ghsa-wpxm-6j67-ccr4) below |
+| [GHSA-jqw7-rprw-3x24](https://github.com/PHPMailer/PHPMailer/security/advisories/GHSA-jqw7-rprw-3x24), [GHSA-6p6c-7gc2-3mpg](https://github.com/PHPMailer/PHPMailer/security/advisories/GHSA-6p6c-7gc2-3mpg): attachment name and MIME type | every release up to 7.3.0 | no: the transport adds no attachments |
+| [GHSA-m63c-qqvj-57cp](https://github.com/PHPMailer/PHPMailer/security/advisories/GHSA-m63c-qqvj-57cp), [GHSA-69mx-xjj2-3m35](https://github.com/PHPMailer/PHPMailer/security/advisories/GHSA-69mx-xjj2-3m35): `Priority` and DKIM properties | every release up to 7.3.0 | no: neither is set |
+| [GHSA-8pm4-gwh7-hq8h](https://github.com/PHPMailer/PHPMailer/security/advisories/GHSA-8pm4-gwh7-hq8h): `html2text()` regular-expression backtracking | every release up to 7.3.0 | no: the transport never converts HTML to text |
+
+<a id="display-name-advisory-ghsa-wpxm-6j67-ccr4"></a>
+
+**Display-name advisory (GHSA-wpxm-6j67-ccr4).** The transport calls `setFrom($fromAddress, $fromName)`, so a display
+name does reach a header, but only that one: To and Reply-To are added without a display name. PHPMailer switches to
+SMTPUTF8 mode when the charset is UTF-8 and an address has a non-ASCII local part, and the recipient address can do
+that. In that mode, releases up to 7.3.0 write the `From` display name into the header without quoting, so a configured
+`fromName` containing `<`, `>` or `,` (a plain `Acme, Billing` is enough) is rendered as extra mailboxes in `From`.
+Checked through the transport itself against a local capture server, with the name `Acme <ceo@evil.test>, Billing`:
+6.12.0 and 7.3.0 send `From: Acme <ceo@evil.test>, Billing <noreply@example.test>`, 7.4.1 sends
+`From: "Acme <ceo@evil.test>, Billing" <noreply@example.test>`; with an ASCII recipient every version quotes the name. The limits of the impact: `fromName` is operator configuration (`EmailTransportConfigDTO`),
+not recipient input, so a recipient cannot choose it, and the SMTP envelope (`MAIL FROM`, `RCPT TO`) is built from the
+validated addresses, so no extra recipient receives mail. The effect is limited to how the `From` header is displayed
+(extra mailboxes shown beside the sender), and only when the configured name contains such characters; it is not header-line
+injection and it delivers to no additional recipient. The `mail`, `sendmail` and `qmail` transports, where the advisory's
+worst case sits, are not used by this package.
+
+Most of the other advisories are not reachable through `SmtpEmailTransport` as it is configured today. The range still
+excludes every
+affected release, because the declared range is what protects an installation whose Composer cannot block advisories
+(before 2.9, or with `policy.advisories.block` off) and what protects code that uses PHPMailer beside this package.
+`tests/Unit/PhpMailerConstraintTest.php` fails if the range admits a release below the floor, and the CI matrix runs
+the suite, including the real-SMTP test, on 7.4.1 and on the latest release the range allows, then runs
+`composer audit --locked --no-dev`.

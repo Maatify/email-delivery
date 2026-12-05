@@ -7,6 +7,33 @@ see [release preparation](docs/release-preparation.md) for qualification and pub
 
 ## [Unreleased]
 
+### Security
+- `phpmailer/phpmailer` is now `^7.4.1` (#25), replacing `^6.9 || ^7.0`. The old range admitted every release
+  before PHPMailer's December 2026 security release, which fixes eight upstream advisories (STARTTLS buffer
+  handling, IDN address encoding, SMTPUTF8 address lists, attachment name and MIME type, `Priority` and DKIM
+  header values, `html2text()` backtracking). 6.x and 7.0.0–7.3.0 are affected and 7.4.0 is the first fixed release;
+  PHPMailer published no 6.x release with those fixes, so 6.x cannot be kept. The floor is 7.4.1 rather than 7.4.0
+  because 7.4.0 reports itself as 7.3.0 and its tag was moved (7.4.0 itself is not affected). Details, sources and which
+  advisories the transport can reach: the
+  [transport book](docs/book/transport.md#phpmailer-741-or-later) and
+  [ADR-013](docs/ADR-013-PHPMailer-Security-Floor.md) (accepted by the owner).
+
+### Changed
+- An application that requires PHPMailer 6.x (for example `^6.9`) can no longer install the next release of this
+  package until it moves to PHPMailer `^7.4.1`; see the [upgrade guide](docs/upgrade.md#phpmailer-741-or-later).
+  The PHP requirement (`^8.2`) and the public transport contract (`EmailTransportInterface`, `SmtpEmailTransport`,
+  `EmailTransportConfigDTO`) are unchanged.
+- CI runs the suite, including the real-SMTP test, on PHPMailer 7.4.1 (the floor) and on `^7.4.1` (the latest release
+  the range allows), instead of 6.9.0 and `^7.0`. It checks that the resolved release satisfies the leg exactly (no
+  prefix comparison), then runs `composer audit --locked --no-dev`.
+
+### Added
+- `tests/Unit/PhpMailerConstraintTest.php`: fails if the declared PHPMailer range admits a release below the accepted
+  floor, becomes an exact pin or a narrower range, continues past the next major, admits a different set of releases
+  than `^7.4.1` (mutual containment), or if the lowest CI leg is not the floor or the latest CI leg is not the declared
+  range; each case has a negative control. `composer/semver` is now a
+  direct development dependency.
+
 <a id="130"></a>
 
 ## [1.3.0] - 2026-11-23

@@ -42,7 +42,9 @@ SMTP timeout can be ambiguous, and retrying a transport may send again.
 arbitrary HTML body data itself or add a plain-text alternative. Use trusted templates and appropriate
 Twig escaping. Explicit `tls` selects STARTTLS and `ssl` selects SMTPS; the configuration default is null,
 and other values disable AutoTLS. Choose transport encryption explicitly; the DTO does not enforce a
-mandatory-encryption policy. Keep debug output restricted because SMTP diagnostics may expose data.
+mandatory-encryption policy. Keep debug output restricted because SMTP diagnostics may expose data. Unreleased `main` requires PHPMailer `^7.4.1`,
+the first release whose artifact, tag and version string are consistent and that carries every upstream fix of
+December 2026; PHPMailer 6.x has no such release. See the [transport book](docs/book/transport.md#phpmailer-741-or-later).
 
 [Documentation](docs/README.md) · [Encryption](docs/book/encryption.md) · [Transport](docs/book/transport.md)
 

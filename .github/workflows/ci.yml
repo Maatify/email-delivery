@@ -18,8 +18,11 @@ jobs:
       fail-fast: false
       matrix:
         php: [ "8.2", "8.3", "8.4", "8.5" ]
-        # The lowest supported PHPMailer, and the latest 7.x.
-        phpmailer: [ "6.9.0", "^7.0" ]
+        # The lowest accepted PHPMailer (the floor of composer.json: 7.4.1 carries every upstream security fix and is
+        # the first such release whose artifact, tag and version string agree; 7.4.0 has the fixes too but is excluded)
+        # and the declared range itself, which resolves to the latest release it allows. PhpMailerConstraintTest keeps
+        # both legs equal to composer.json.
+        phpmailer: [ "7.4.1", "^7.4.1" ]
 
     services:
       mysql:
@@ -91,10 +94,17 @@ jobs:
 
       - name: Show and check the resolved PHPMailer
         env:
-          PHPMAILER_EXPECTED: ${{ matrix.phpmailer == '6.9.0' && '6.9.0' || '7.' }}
+          PHPMAILER_LEG: ${{ matrix.phpmailer }}
+        # The resolved release must satisfy the matrix leg exactly: an exact leg admits that release only (a prefix
+        # test would accept 7.4.10 for 7.4.1), the range leg any release the declared range allows.
         run: |
           composer show phpmailer/phpmailer | grep -E '^(name|versions)'
-          php -r 'require "vendor/autoload.php"; $v = ltrim((string) Composer\InstalledVersions::getPrettyVersion("phpmailer/phpmailer"), "v"); $want = (string) getenv("PHPMAILER_EXPECTED"); echo "Resolved PHPMailer $v (expected $want*)\n"; exit(str_starts_with($v, $want) ? 0 : 1);'
+          php -r 'require "vendor/autoload.php"; $v = ltrim((string) Composer\InstalledVersions::getPrettyVersion("phpmailer/phpmailer"), "v"); $leg = (string) getenv("PHPMAILER_LEG"); echo "Resolved PHPMailer $v (matrix leg $leg)\n"; exit(Composer\Semver\Semver::satisfies($v, $leg) ? 0 : 1);'
+
+      # Fail on any known advisory in what a consumer installs: the resolved production dependencies,
+      # including the PHPMailer leg above. Advisories are never ignored here.
+      - name: Audit the resolved production dependencies
+        run: composer audit --locked --no-dev
 
       # -------------------------------------------------
       # 5) Dump optimized autoload
