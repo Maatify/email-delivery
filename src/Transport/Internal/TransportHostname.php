@@ -8,7 +8,7 @@ use InvalidArgumentException;
 
 /**
  * @internal The rule for an explicit hostname, the name this client gives itself: the domain of the generated
- * Message-ID and the name in EHLO/HELO (ADR-013). An ASCII fully qualified domain name in lower case. PHPMailer
+ * Message-ID and the name in EHLO/HELO (ADR-014). An ASCII fully qualified domain name in lower case. PHPMailer
  * silently replaces a name it does not accept with `localhost.localdomain`; a rejected value fails loudly here instead.
  */
 final class TransportHostname

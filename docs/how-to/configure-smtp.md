@@ -65,4 +65,4 @@ $config = new EmailTransportConfigDTO(
 The value must be an ASCII fully qualified domain name of at least two labels, without whitespace or a trailing dot;
 anything else throws `InvalidArgumentException` when the DTO is built. It is stored in lower case, and the application
 supplies it, for example from its sender address or a configuration key of its own. See
-[host identity](../book/transport.md#host-identity) and [ADR-013](../ADR-013-Transport-Host-Identity.md).
+[host identity](../book/transport.md#host-identity) and [ADR-014](../ADR-014-Transport-Host-Identity.md).

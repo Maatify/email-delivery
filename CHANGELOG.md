@@ -17,7 +17,7 @@ see [release preparation](docs/release-preparation.md) for qualification and pub
   `ext-intl` is loaded and rejected otherwise; anything else, including a single label, an IP address or literal, a trailing dot
   and whitespace (not trimmed), throws `InvalidArgumentException` at construction. No change to `EmailTransportInterface`, the
   `SmtpEmailTransport` constructor or `send()`, and no new failure at `send()`. See
-  [host identity](docs/book/transport.md#host-identity) and [ADR-013](docs/ADR-013-Transport-Host-Identity.md), proposed
+  [host identity](docs/book/transport.md#host-identity) and [ADR-014](docs/ADR-014-Transport-Host-Identity.md), proposed
   and awaiting the owner's acceptance.
 
 <a id="130"></a>

@@ -137,7 +137,7 @@ the sender's domain, so that an internal host name does not reach every recipien
 - The value must be an ASCII fully qualified domain name of at least two labels (Unicode needs `ext-intl`); anything else throws
   `InvalidArgumentException` when the DTO is built.
 
-See [host identity](book/transport.md#host-identity) and [ADR-013](ADR-013-Transport-Host-Identity.md).
+See [host identity](book/transport.md#host-identity) and [ADR-014](ADR-014-Transport-Host-Identity.md).
 
 ## Worker processing lease — 1.3.0
 

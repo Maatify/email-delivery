@@ -25,7 +25,7 @@ PHPMailer names the sending client itself, and uses that name as the domain of t
 the argument of `EHLO` (and of `HELO`, when the server rejects `EHLO`). It picks `SERVER_NAME` and, in a worker (no web
 request), the machine's own name. **By default the transport leaves this as it is, so the machine's own name can appear in
 the `Message-ID` of every message you send and in the `EHLO` sent to the SMTP server.** Set the optional `hostname`
-([ADR-013](../ADR-013-Transport-Host-Identity.md), awaiting the owner's acceptance) to avoid that, for example to the
+([ADR-014](../ADR-014-Transport-Host-Identity.md), awaiting the owner's acceptance) to avoid that, for example to the
 sender's domain:
 
 | Configuration | Message-ID domain and EHLO/HELO name |

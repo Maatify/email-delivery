@@ -13,7 +13,7 @@ use PHPUnit\Framework\TestCase;
 use Tests\Support\SmtpCaptureSink;
 
 /**
- * What the transport tells the world about its own host (issue #26, ADR-013): the Message-ID domain every recipient
+ * What the transport tells the world about its own host (issue #26, ADR-014): the Message-ID domain every recipient
  * sees and the name given in EHLO/HELO. The real transport sends to an in-test SMTP server, so every assertion is on
  * bytes that crossed a socket.
  *

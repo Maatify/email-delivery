@@ -52,7 +52,7 @@ class SmtpEmailTransport implements EmailTransportInterface
 
             // PHPMailer names this client from SERVER_NAME or, in a worker, the machine's own name, and uses that
             // name as the Message-ID domain and as the EHLO/HELO name. Left alone, that stays exactly as it was.
-            // An explicit hostname replaces it for both (ADR-013).
+            // An explicit hostname replaces it for both (ADR-014).
             if ($this->config->hostname !== null) {
                 $mail->Hostname = $this->config->hostname;
             }

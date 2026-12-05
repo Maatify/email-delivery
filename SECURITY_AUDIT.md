@@ -46,7 +46,7 @@ mandatory-encryption policy. Keep debug output restricted because SMTP diagnosti
 By default PHPMailer names the SMTP client from `SERVER_NAME` or the machine's own name, and the transport leaves that
 unchanged, so that name can appear in the generated `Message-ID` and in `EHLO`. The optional
 `EmailTransportConfigDTO::$hostname` replaces it in both places and is recommended
-(see [ADR-013](docs/ADR-013-Transport-Host-Identity.md)).
+(see [ADR-014](docs/ADR-014-Transport-Host-Identity.md)).
 
 [Documentation](docs/README.md) · [Encryption](docs/book/encryption.md) · [Transport](docs/book/transport.md)
 

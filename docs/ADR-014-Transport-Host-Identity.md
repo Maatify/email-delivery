@@ -1,4 +1,4 @@
-# ADR-013: An opt-in name for the SMTP transport
+# ADR-014: An opt-in name for the SMTP transport
 
 **Status:** PROPOSED, AWAITING THE OWNER'S ACCEPTANCE. The owner decided during the review of the change for
 [issue #26](https://github.com/Maatify/email-delivery/issues/26) that the new behavior is opt-in and the default stays as it is;

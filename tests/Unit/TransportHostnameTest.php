@@ -10,7 +10,7 @@ use PHPMailer\PHPMailer\PHPMailer;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/** The one rule for the name this client gives itself (ADR-013): an ASCII fully qualified domain name, lower case. */
+/** The one rule for the name this client gives itself (ADR-014): an ASCII fully qualified domain name, lower case. */
 final class TransportHostnameTest extends TestCase
 {
     /** @return iterable<string, array{string, string}> */
