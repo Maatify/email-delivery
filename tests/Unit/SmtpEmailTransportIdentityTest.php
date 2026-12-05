@@ -186,7 +186,11 @@ final class SmtpEmailTransportIdentityTest extends TestCase
     private function send(string $from, ?string $hostname = null, bool $rejectEhlo = false): array
     {
         $sink = $this->sink($rejectEhlo);
-        $config = new EmailTransportConfigDTO('127.0.0.1', $sink->port(), 'fixture-user', 'fixture-password', $from, 'Fixture Sender', null, 10, hostname: $hostname);
+        // Without a hostname the DTO is built exactly as before this setting existed, so these default-path tests also run on
+        // the release that has no `hostname` argument and prove that nothing changed there.
+        $config = $hostname === null
+            ? new EmailTransportConfigDTO('127.0.0.1', $sink->port(), 'fixture-user', 'fixture-password', $from, 'Fixture Sender', null, 10)
+            : new EmailTransportConfigDTO('127.0.0.1', $sink->port(), 'fixture-user', 'fixture-password', $from, 'Fixture Sender', null, 10, hostname: $hostname);
 
         (new SmtpEmailTransport($config))->send('recipient@example.net', new RenderedEmailDTO('Fixture', '<p>Fixture body.</p>', 'welcome', 'en'));
 
