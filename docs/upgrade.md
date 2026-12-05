@@ -139,6 +139,25 @@ PHPMailer 6.x (for example `^6.9`) gets a Composer conflict and stays on the ver
 `composer require phpmailer/phpmailer:^7.4.1`, then `composer audit`. The application's own PHPMailer calls are not part of
 this package's contract; read PHPMailer's 7.x upgrade notes if it uses PHPMailer directly.
 
+## Message-ID domain and EHLO name — Unreleased
+
+No SQL change, and no change unless you opt in. Upgrading leaves the SMTP transport's choice of name as it was: the
+generated `Message-ID` domain and the `EHLO`/`HELO` name stay PHPMailer's own choice, `SERVER_NAME` or the machine's own name.
+The optional `EmailTransportConfigDTO::$hostname` replaces that name in both places and is recommended, for example set to
+the sender's domain, so that an internal host name does not reach every recipient. Before setting it:
+
+- A relay that allow-lists `EHLO` names, or that requires the name to resolve, must accept the name you choose; otherwise it
+  can refuse the connection or the message, and `send()` then throws `EmailTransportException` as for any relay failure.
+- The `EHLO`/`HELO` name is also a separate SPF identity that receivers can check ([RFC 7208 section 2.3](https://www.rfc-editor.org/rfc/rfc7208.html#section-2.3) recommends it), so an
+  explicit name can change that result as well as relay acceptance. Publishing and checking the records for it is yours; the
+  library does not evaluate or publish SPF, DKIM or DMARC.
+- Anything that parses the `Message-ID` domain of mail the application sends sees that name once it is set.
+- The stored value is an ASCII fully qualified domain name of at least two labels. Unicode is converted to ASCII with `ext-intl`
+  (the check runs on the ASCII result) and rejected without it; anything else throws `InvalidArgumentException` when the DTO
+  is built. The rule is no promise that a relay accepts the name.
+
+See [host identity](book/transport.md#host-identity) and [ADR-014](ADR-014-Transport-Host-Identity.md).
+
 ## Worker processing lease — 1.3.0
 
 No other SQL change is needed. The upgraded worker stamps and renews `updated_at` on `processing` rows and

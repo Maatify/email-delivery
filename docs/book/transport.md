@@ -8,7 +8,9 @@ network boundary. It creates PHPMailer in exception mode, configures SMTP authen
 From/recipient, optional Reply-To, literal subject and HTML body, then calls `send()`. The published
 1.2.0 dependency accepts PHPMailer 6.9; the published 1.3.0 release adds PHPMailer 7 support.
 See the [1.3.0 publication record](../releases/1.3.0-publication.md) and [PHPMailer 6.9 and 7](#phpmailer-69-and-7).
-Unreleased `main` requires PHPMailer `^7.4.1`: see [PHPMailer 7.4.1 or later](#phpmailer-741-or-later).
+Unreleased `main` requires PHPMailer `^7.4.1`: see [PHPMailer 7.4.1 or later](#phpmailer-741-or-later). Unreleased `main` also
+lets you name the sending client with an optional `hostname`, which neither 1.2.0 nor 1.3.0 has: see
+[Host identity](#host-identity).
 
 | Configuration | Actual behavior |
 | --- | --- |
@@ -17,6 +19,39 @@ Unreleased `main` requires PHPMailer `^7.4.1`: see [PHPMailer 7.4.1 or later](#p
 | null (the default) or another value | Empty SMTPSecure and AutoTLS disabled |
 | `timeoutSeconds=10` | PHPMailer timeout |
 | `charset='UTF-8'`, `debugLevel=0` | Default character set/debug level |
+
+<a id="host-identity"></a>
+
+## Host identity: Message-ID and EHLO — Unreleased
+
+PHPMailer names the sending client itself, and uses that name as the domain of the generated `Message-ID` header and as
+the argument of `EHLO` (and of `HELO`, when the server rejects `EHLO`). It picks `SERVER_NAME` and, in a worker (no web
+request), the machine's own name. **By default the transport leaves this as it is, so the machine's own name can appear in
+the `Message-ID` of every message you send and in the `EHLO` sent to the SMTP server.** Set the optional `hostname`
+([ADR-014](../ADR-014-Transport-Host-Identity.md), accepted by the owner) to avoid that, for example to the
+sender's domain:
+
+| Configuration | Message-ID domain and EHLO/HELO name |
+| --- | --- |
+| `hostname=null` (the default) | unchanged: PHPMailer's own choice, `SERVER_NAME` or the machine's own name |
+| `hostname='mail.example.com'` | that name, lower case, in both places |
+
+`SERVER_NAME` and the machine's own name are not used when `hostname` is set. The name used is an ASCII fully qualified
+domain name of at least two labels, in lower case. A name with non-ASCII characters is first converted to its ASCII
+(punycode) form when `ext-intl` is loaded, and the validation runs on that ASCII result; without `ext-intl` such a name is
+rejected, and you supply the ASCII form yourself. The DTO throws `InvalidArgumentException` at construction when the result
+is not such a name (a single label, an IP address or literal, a trailing dot, whitespace, an underscore or another
+character), and it does not trim the value. The rule decides only what this library accepts; it is no promise that a relay
+accepts the name. Setting it does not change the envelope sender or the `From` header, which stay the configured address.
+
+What this does and does not guarantee. With `hostname=null`, `send()` has no new validation and no new failure. With an
+explicit value the check happens once, at construction, and `send()` adds none; but the SMTP server then sees a different
+`EHLO`/`HELO` identity and may refuse the connection or the message because of it (a relay that allow-lists `EHLO` names, or
+requires the name to resolve), which surfaces as the usual `EmailTransportException`. The `EHLO`/`HELO` name is also a
+separate SPF identity: [RFC 7208 section 2.3](https://www.rfc-editor.org/rfc/rfc7208.html#section-2.3) recommends that receivers check it, so an explicit name can change that
+result as well as relay acceptance, in either direction. Publishing and checking the records for the name you choose is
+your job; this library does not evaluate or publish SPF, DKIM or DMARC. What an SMTP relay copies from `EHLO` into the
+headers it adds is the relay's own behavior.
 
 The readonly DTO does not enforce mandatory encryption, validate a provider's TLS policy or prevent
 plaintext configuration. Set `tls`/`ssl` explicitly with the correct endpoint/port. Do not log credentials
@@ -36,7 +71,8 @@ Version 1.2.0 accepts `phpmailer/phpmailer` `^6.9`. Version 1.3.0 accepts
 not subclass it) and uses only `isSMTP()`, `SMTPDebug`, `Host`, `SMTPAuth`, `Username`, `Password`,
 `SMTPSecure` with `ENCRYPTION_STARTTLS`/`ENCRYPTION_SMTPS`, `SMTPAutoTLS`, `Port`, `Timeout`, `CharSet`,
 `setFrom()`, `addAddress()`, `addReplyTo()`, `isHTML()`, `Subject`, `Body`, `send()` and
-`PHPMailer\PHPMailer\Exception`. PHPMailer 7.0.0 is 6.11.1 with a major version, so 7.x carries 6.11's
+`PHPMailer\PHPMailer\Exception`. Those two releases never set `Hostname`; the unreleased [host identity](#host-identity)
+setting is the only code that does, and only when `hostname` is configured. PHPMailer 7.0.0 is 6.11.1 with a major version, so 7.x carries 6.11's
 changes too. What 7.x changes on the sending path, and why the transport is unaffected:
 
 | PHPMailer change | Effect on this transport |

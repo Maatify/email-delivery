@@ -33,6 +33,20 @@ see [release preparation](docs/release-preparation.md) for qualification and pub
   than `^7.4.1` (mutual containment), or if the lowest CI leg is not the floor or the latest CI leg is not the declared
   range; each case has a negative control. `composer/semver` is now a
   direct development dependency.
+- `EmailTransportConfigDTO::$hostname` (#26, optional last constructor argument, default `null`): an opt-in name the SMTP
+  transport gives itself, used as the domain of the generated `Message-ID` and as the `EHLO`/`HELO` name. The default is
+  unchanged by the owner's decision: left null, the transport does not touch PHPMailer's `Hostname`, so both still come from
+  PHPMailer's own choice, `SERVER_NAME` or, in a worker, the machine's own name, which can therefore appear in the `Message-ID`
+  of every message and in `EHLO`. Setting it is recommended, for example to the sender's domain. An explicit value must be an
+  ASCII fully qualified domain name of at least two labels and is stored in lower case; a Unicode name is converted to ASCII when
+  `ext-intl` is loaded (the check runs on the ASCII result) and rejected otherwise; anything else, including a single label, an IP address or literal, a trailing dot
+  and whitespace (not trimmed), throws `InvalidArgumentException` at construction. No change to `EmailTransportInterface`, the
+  `SmtpEmailTransport` constructor or `send()`. Left null, `send()` gains no validation and no new failure. With an explicit
+  value `send()` adds no check either, but the server then sees a different `EHLO`/`HELO` identity and may refuse the connection
+  or the message because of it, and that name is also an identity a receiver can check by SPF ([RFC 7208 section 2.3](https://www.rfc-editor.org/rfc/rfc7208.html#section-2.3));
+  the library does not evaluate or publish SPF, DKIM or DMARC. See
+  [host identity](docs/book/transport.md#host-identity) and [ADR-014](docs/ADR-014-Transport-Host-Identity.md) (accepted by the
+  owner).
 
 <a id="130"></a>
 
