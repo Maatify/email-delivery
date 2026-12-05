@@ -158,6 +158,7 @@ final class TransportHostnameTest extends TestCase
     public static function addressesWithoutAUsableDomain(): iterable
     {
         yield 'no at-sign' => ['sender'];
+        yield 'no at-sign, dotted like a domain' => ['sender.example.com'];
         yield 'empty domain' => ['sender@'];
         yield 'single-label domain' => ['sender@localhost'];
         yield 'trailing dot' => ['sender@example.com.'];
