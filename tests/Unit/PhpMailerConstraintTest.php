@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
+use Composer\Semver\Intervals;
 use Composer\Semver\Semver;
 use Composer\Semver\VersionParser;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -23,10 +24,13 @@ use PHPUnit\Framework\TestCase;
  *  - the accepted floor, 7.4.1: the first release whose Packagist artifact, git tag and runtime version string agree.
  * The declared range starts at the accepted floor, so it also excludes 7.4.0.
  *
- * What is guarded (see violations()): no excluded release is admitted, the accepted floor and later releases of the
- * same major are admitted (a range, not a pin), the range stops at the next major, the lowest CI leg is exactly the
- * floor, and the latest CI leg is exactly the declared range. The negative controls below prove that each way of
- * breaking one of those is detected.
+ * What is guarded (see violations()): the declared range admits exactly the same releases as the decided range
+ * (^7.4.1, compared by mutual containment, so a range that keeps both ends but carves a compatible release out of
+ * the middle is caught), and, with a clearer message for the common mistakes, no excluded release is admitted, the
+ * accepted floor and later releases of the same major are admitted (a range, not a pin), the range stops at the next
+ * major, the lowest CI leg is exactly the floor, and the latest CI leg is exactly the declared range. The negative
+ * controls below prove that each way of breaking one of those is detected, and the positive controls that a different
+ * spelling of the same range is not.
  *
  * When PHPMailer publishes a further security release, raise ACCEPTED_FLOOR, extend the excluded releases and raise the
  * composer.json range and the CI matrix floor together.
@@ -35,6 +39,9 @@ final class PhpMailerConstraintTest extends TestCase
 {
     /** The accepted floor: the range starts here. */
     private const ACCEPTED_FLOOR = '7.4.1';
+
+    /** The range ADR-013 decides: from the accepted floor to the next major. The declared range must admit exactly this. */
+    private const DECIDED_RANGE = '^' . self::ACCEPTED_FLOOR;
 
     /**
      * The first release that contains the security fixes. It is not affected, but it is excluded from the range:
@@ -91,6 +98,21 @@ final class PhpMailerConstraintTest extends TestCase
         self::assertSame([], self::violations('^7.4.1', '7.4.1', '^7.4.1'));
     }
 
+    /** @return iterable<string, array{string}> */
+    public static function equivalentSpellingsOfTheDecidedRange(): iterable
+    {
+        yield 'an explicit lower and upper bound' => ['>=7.4.1 <8.0'];
+        yield 'comma-separated bounds' => ['>=7.4.1,<8.0.0'];
+        yield 'a tilde range joined with a caret range' => ['~7.4.1 || ^7.5'];
+    }
+
+    #[DataProvider('equivalentSpellingsOfTheDecidedRange')]
+    public function testASemanticallyEquivalentSpellingOfTheDecidedRangeHasNoViolation(string $constraint): void
+    {
+        // Positive control for the equivalence check: it compares what the range admits, not how it is written.
+        self::assertSame([], self::violations($constraint, '7.4.1', $constraint));
+    }
+
     /**
      * Negative controls. Each row is a way to break the decision; the validation must report the named problem.
      *
@@ -106,6 +128,9 @@ final class PhpMailerConstraintTest extends TestCase
         yield 'a tilde range that stops at the next minor' => ['~7.4.1', '7.4.1', '~7.4.1', 'rejects-compatible-release'];
         yield 'a range that continues into the next major' => ['^7.4.1 || ^8.0', '7.4.1', '^7.4.1 || ^8.0', 'not-capped-at-next-major'];
         yield 'an open upper end' => ['>=7.4.1', '7.4.1', '>=7.4.1', 'not-capped-at-next-major'];
+        yield 'a compatible release carved out of the range (one the samples do not probe)' => ['^7.4.1 !=7.6.0', '7.4.1', '^7.4.1 !=7.6.0', 'not-equivalent-to-the-decided-range'];
+        yield 'a compatible patch release carved out of the range' => ['^7.4.1 !=7.4.5', '7.4.1', '^7.4.1 !=7.4.5', 'not-equivalent-to-the-decided-range'];
+        yield 'a wider range is not equivalent either' => ['^7.4.1 || ^8.0', '7.4.1', '^7.4.1 || ^8.0', 'not-equivalent-to-the-decided-range'];
         yield 'a lowest leg below the floor' => ['^7.4.1', '7.4.0', '^7.4.1', 'lowest-leg-not-floor'];
         yield 'a lowest leg on an affected release' => ['^7.4.1', '6.9.0', '^7.4.1', 'lowest-leg-not-floor'];
         yield 'a lowest leg that only starts with the floor' => ['^7.4.1', '7.4.10', '^7.4.1', 'lowest-leg-not-floor'];
@@ -152,6 +177,13 @@ final class PhpMailerConstraintTest extends TestCase
         }
 
         $parsed = $parser->parseConstraints($constraint);
+
+        // Semantic equivalence with the decided range, by containment in both directions: it admits nothing the
+        // decided range excludes and excludes nothing it admits. The release samples above only probe a few versions.
+        $decided = $parser->parseConstraints(self::DECIDED_RANGE);
+        if (!Intervals::isSubsetOf($parsed, $decided) || !Intervals::isSubsetOf($decided, $parsed)) {
+            $problems[] = "not-equivalent-to-the-decided-range: \"$constraint\" must admit exactly the same releases as \"" . self::DECIDED_RANGE . '".';
+        }
 
         // The range stops at the next major, as the range it replaced did.
         $nextMajor = ((int) explode('.', self::ACCEPTED_FLOOR)[0]) + 1;

@@ -29,8 +29,9 @@ see [release preparation](docs/release-preparation.md) for qualification and pub
 
 ### Added
 - `tests/Unit/PhpMailerConstraintTest.php`: fails if the declared PHPMailer range admits a release below the accepted
-  floor, becomes an exact pin or a narrower range, continues past the next major, or if the lowest CI leg is not the
-  floor or the latest CI leg is not the declared range; each case has a negative control. `composer/semver` is now a
+  floor, becomes an exact pin or a narrower range, continues past the next major, admits a different set of releases
+  than `^7.4.1` (mutual containment), or if the lowest CI leg is not the floor or the latest CI leg is not the declared
+  range; each case has a negative control. `composer/semver` is now a
   direct development dependency.
 
 <a id="130"></a>

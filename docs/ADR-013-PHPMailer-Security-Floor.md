@@ -60,7 +60,9 @@ Upstream had assigned no CVE identifiers when these were published (the 7.4.0 re
    the PHP requirement (`^8.2`) and the transport's use of PHPMailer unchanged.
 5. Guard it: `tests/Unit/PhpMailerConstraintTest.php` fails when the declared range admits a known affected release
    or 7.4.0, stops admitting the accepted floor and later compatible releases (an exact pin or a `~` range), continues
-   past the next major version, or when the lowest CI leg is not exactly the floor or the latest CI leg is not exactly
+   past the next major version, admits a different set of releases than `^7.4.1` (compared by mutual containment with
+   Composer Semver's `Intervals`, so carving a release out of the middle is caught while a different spelling of the
+   same range is not), or when the lowest CI leg is not exactly the floor or the latest CI leg is not exactly
    the declared range. Negative controls in the test show that each of those is detected. CI runs the full suite on the
    floor and on the declared range (the latest release it allows), checks that the resolved release satisfies the leg
    exactly (not by prefix), then runs `composer audit --locked --no-dev`. No advisory is ignored or suppressed anywhere.
