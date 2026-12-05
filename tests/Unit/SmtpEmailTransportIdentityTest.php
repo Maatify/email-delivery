@@ -23,6 +23,13 @@ use Tests\Support\SmtpCaptureSink;
  */
 final class SmtpEmailTransportIdentityTest extends TestCase
 {
+    /**
+     * Sender domains used where the test must tell "PHPMailer picked the name" from "the name was taken from the sender".
+     * The name PHPMailer picks is the machine's own, which a test cannot choose, so a fixture domain is taken from this list
+     * only after checking that it differs from that name (see senderDomainOtherThan()).
+     */
+    private const SENDER_DOMAINS = ['example.com', 'example.net', 'example.org'];
+
     private ?SmtpCaptureSink $sink = null;
 
     /** @var array{set: bool, value: mixed} */
@@ -45,7 +52,7 @@ final class SmtpEmailTransportIdentityTest extends TestCase
         }
     }
 
-    // --- The default: unchanged, byte for byte, from what PHPMailer resolves on its own.
+    // --- The default: the identity choice is unchanged. It is whatever PHPMailer resolves on its own.
 
     public function testByDefaultTheMessageIdAndTheGreetingStillFollowPhpMailersOwnNaming(): void
     {
@@ -55,12 +62,14 @@ final class SmtpEmailTransportIdentityTest extends TestCase
         // Pins the premise: with no web request PHPMailer picks the machine's own name (or its fallback for an invalid one).
         self::assertSame(PHPMailer::isValidHost($machine) ? $machine : 'localhost.localdomain', $ownName);
 
-        $sent = $this->send('sender@example.com');
+        // A sender domain that is certainly not PHPMailer's own name, so that taking the name from the sender would show.
+        $senderDomain = self::senderDomainOtherThan($ownName);
+        $sent = $this->send('sender@' . $senderDomain);
 
         self::assertSame($ownName, $sent['messageIdDomain']);
         self::assertSame('EHLO', $sent['verb']);
         self::assertSame($ownName, $sent['greeting']);
-        self::assertNotSame('example.com', $sent['messageIdDomain'], 'The From domain is not used unless a hostname is set.');
+        self::assertNotSame($senderDomain, $sent['messageIdDomain'], 'The From domain is not used unless a hostname is set.');
     }
 
     public function testByDefaultAServerNameStillNamesTheClient(): void
@@ -76,12 +85,35 @@ final class SmtpEmailTransportIdentityTest extends TestCase
 
     public function testByDefaultTheHeloFallbackStillCarriesPhpMailersName(): void
     {
-        $sent = $this->send('sender@example.com', null, rejectEhlo: true);
+        $sent = $this->send('sender@' . self::senderDomainOtherThan(self::phpMailersOwnName()), null, rejectEhlo: true);
 
         self::assertTrue($this->sink()->capture()['ehloRejected']);
         self::assertSame('HELO', $sent['verb']);
         self::assertSame(self::phpMailersOwnName(), $sent['greeting']);
         self::assertSame(self::phpMailersOwnName(), $sent['messageIdDomain']);
+    }
+
+    // Regression controls for the environment: the assertions above must not depend on what the machine is called.
+
+    public function testByDefaultASenderDomainThatEqualsPhpMailersNameDoesNotDisturbTheChoice(): void
+    {
+        // The machine's own name cannot be set from a test, but PHPMailer takes SERVER_NAME before it, so this is the same
+        // coincidence: the name PHPMailer picks is also the sender's domain. Correct code passes here on any machine.
+        $_SERVER['SERVER_NAME'] = 'example.com';
+        self::assertSame('example.com', self::phpMailersOwnName());
+
+        $sent = $this->send('sender@example.com');
+
+        self::assertSame('example.com', $sent['messageIdDomain']);
+        self::assertSame('example.com', $sent['greeting']);
+    }
+
+    public function testTheFixtureSenderDomainIsNeverThePhpMailerName(): void
+    {
+        foreach (self::SENDER_DOMAINS as $name) {
+            self::assertNotSame($name, self::senderDomainOtherThan($name), 'A fixture sender domain equal to the name PHPMailer picks.');
+        }
+        self::assertNotSame('example.com', self::senderDomainOtherThan('Example.COM'), 'The comparison ignores case.');
     }
 
     public function testByDefaultASenderAddressLiteralStillSendsAsBefore(): void
@@ -115,10 +147,8 @@ final class SmtpEmailTransportIdentityTest extends TestCase
         self::assertSame('EHLO', $sent['verb']);
         self::assertSame('mail.example.net', $sent['greeting']);
         self::assertSame('FROM:<sender@example.com>', $sent['mailFrom'], 'The envelope sender stays the From address.');
-        $machine = gethostname();
-        self::assertIsString($machine);
-        self::assertNotSame($machine, $sent['messageIdDomain']);
-        self::assertNotSame($machine, $sent['greeting']);
+        // The exact configured name above is what proves the machine's own name is not sent; a comparison with the machine's
+        // name would fail on a machine that happens to carry that name, where nothing leaks.
     }
 
     public function testAnExplicitHostnameWinsOverAServerNameToo(): void
@@ -160,6 +190,17 @@ final class SmtpEmailTransportIdentityTest extends TestCase
 
         self::assertSame('xn--bcher-kva.example', $sent['messageIdDomain']);
         self::assertSame('xn--bcher-kva.example', $sent['greeting']);
+    }
+
+    /** A fixture sender domain that is not the given name, compared without regard to case. */
+    private static function senderDomainOtherThan(string $name): string
+    {
+        foreach (self::SENDER_DOMAINS as $domain) {
+            if (strtolower($name) !== $domain) {
+                return $domain;
+            }
+        }
+        self::fail('No fixture sender domain differs from the given name.');
     }
 
     /** What PHPMailer itself resolves in this process, the value the transport must leave in place by default. */

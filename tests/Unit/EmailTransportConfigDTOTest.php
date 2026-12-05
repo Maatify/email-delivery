@@ -34,7 +34,7 @@ class EmailTransportConfigDTOTest extends TestCase
         $this->assertSame(10, $dto->timeoutSeconds);
         $this->assertSame('UTF-8', $dto->charset);
         $this->assertSame(0, $dto->debugLevel);
-        $this->assertNull($dto->hostname, 'No hostname: the transport derives it from the From address.');
+        $this->assertNull($dto->hostname, 'No hostname by default: the transport leaves PHPMailer\'s own naming in place.');
     }
 
     public function testTheTenArgumentsOfEarlierReleasesStillBindPositionally(): void
