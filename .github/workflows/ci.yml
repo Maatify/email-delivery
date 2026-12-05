@@ -63,7 +63,7 @@ jobs:
       # 1) Checkout
       # -------------------------------------------------
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       # -------------------------------------------------
       # 2) Setup PHP
@@ -145,7 +145,7 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - uses: shivammathur/setup-php@v2
@@ -162,7 +162,7 @@ jobs:
           EMAIL_RELEASE_EVIDENCE_DIR: ${{ runner.temp }}/email-release-evidence
       - name: Retain exact target, candidate SHA and archive evidence
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: email-release-artifact-${{ github.sha }}
           path: |
@@ -174,7 +174,7 @@ jobs:
           retention-days: 30
       - name: Retain verified archives only after successful verification
         if: success()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: email-release-archives-${{ github.sha }}
           path: |

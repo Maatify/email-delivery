@@ -19,7 +19,7 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ inputs.qualified_sha }}
           fetch-depth: 0
@@ -37,7 +37,7 @@ jobs:
         run: composer verify:published -- --version="$EXACT_VERSION" --sha="$QUALIFIED_SHA"
       - name: Retain publication integrity evidence
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: email-published-artifact-${{ github.run_id }}
           path: |
