@@ -68,7 +68,7 @@ Upstream had assigned no CVE identifiers when these were published (the 7.4.0 re
    same range is not), or when the lowest CI leg is not exactly the floor or the latest CI leg is not exactly
    the declared range. Negative controls in the test show that each of those is detected. CI runs the full suite on the
    floor and on the declared range (the latest release it allows), checks that the resolved release satisfies the leg
-   exactly (not by prefix), then runs `composer audit --locked --no-dev`. No advisory is ignored or suppressed anywhere.
+   exactly (not by prefix), and also runs `composer audit --locked --no-dev`. No advisory is ignored or suppressed anywhere.
 
 ## Consequences
 

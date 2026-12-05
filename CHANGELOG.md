@@ -25,11 +25,12 @@ Published dates below use the corresponding GitHub Release publication date in U
 ### Changed
 - An application that requires PHPMailer 6.x (for example `^6.9`) can no longer install 1.4.0
   until it moves to PHPMailer `^7.4.1`; see the [upgrade guide](docs/upgrade.md#phpmailer-741-or-later).
-  The PHP requirement (`^8.2`) and the public transport contract (`EmailTransportInterface`, `SmtpEmailTransport`,
-  `EmailTransportConfigDTO`) are unchanged.
+  Moving the PHPMailer floor changes neither the PHP requirement (`^8.2`) nor the public API. The same release separately
+  adds the optional `EmailTransportConfigDTO::$hostname` (see Added): `EmailTransportInterface` and `SmtpEmailTransport` are
+  unchanged, existing callers of the DTO keep working, and the default behavior is unchanged.
 - CI runs the suite, including the real-SMTP test, on PHPMailer 7.4.1 (the floor) and on `^7.4.1` (the latest release
   the range allows), instead of 6.9.0 and `^7.0`. It checks that the resolved release satisfies the leg exactly (no
-  prefix comparison), then runs `composer audit --locked --no-dev`.
+  prefix comparison), and also runs `composer audit --locked --no-dev`.
 - The CI and published-artifact workflows call `actions/checkout@v7` and `actions/upload-artifact@v7` (Node.js 24)
   instead of `@v4` (#29). Triggers, permissions, the PHP matrix, the test commands and artifact handling are
   unchanged, and the package itself is not affected.

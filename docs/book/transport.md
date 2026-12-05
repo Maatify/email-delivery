@@ -108,8 +108,10 @@ and 7.4.0 itself is not affected. The accepted floor, where this package's range
 is the same for PHP 8.2 and later, but the 7.4.0 tree reports itself as 7.3.0 (`PHPMailer::VERSION` and the `X-Mailer`
 header) and its git tag was moved after Packagist indexed it, while 7.4.1 is the first release where the Packagist
 artifact, the tag and the runtime version string agree. PHPMailer 7.x needs the same PHP (5.5 or later), `ext-ctype`, `ext-filter` and `ext-hash` as 6.x,
-so the supported PHP 8.2+ range is unchanged, and the public transport contract (`EmailTransportInterface`,
-`SmtpEmailTransport`, `EmailTransportConfigDTO`) is unchanged.
+so the supported PHP 8.2+ range is unchanged, and moving the floor does not change the public API
+(`EmailTransportInterface`, `SmtpEmailTransport`, `EmailTransportConfigDTO`). The 1.4.0 release target separately adds the
+optional `hostname` to `EmailTransportConfigDTO` ([host identity](#host-identity)): the interfaces, the default behavior and
+existing callers are unaffected by it.
 
 | Upstream advisory (fixed in 7.4.0) | Affects | Reachable through this transport? |
 | --- | --- | --- |
@@ -141,5 +143,5 @@ excludes every
 affected release, because the declared range is what protects an installation whose Composer cannot block advisories
 (before 2.9, or with `policy.advisories.block` off) and what protects code that uses PHPMailer beside this package.
 `tests/Unit/PhpMailerConstraintTest.php` fails if the range admits a release below the floor, and the CI matrix runs
-the suite, including the real-SMTP test, on 7.4.1 and on the latest release the range allows, then runs
+the suite, including the real-SMTP test, on 7.4.1 and on the latest release the range allows, and also runs
 `composer audit --locked --no-dev`.
