@@ -45,8 +45,8 @@ see [release preparation](docs/release-preparation.md) for qualification and pub
   value `send()` adds no check either, but the server then sees a different `EHLO`/`HELO` identity and may refuse the connection
   or the message because of it, and that name is also an identity a receiver can check by SPF ([RFC 7208 section 2.3](https://www.rfc-editor.org/rfc/rfc7208.html#section-2.3));
   the library does not evaluate or publish SPF, DKIM or DMARC. See
-  [host identity](docs/book/transport.md#host-identity) and [ADR-014](docs/ADR-014-Transport-Host-Identity.md), proposed
-  and awaiting the owner's acceptance.
+  [host identity](docs/book/transport.md#host-identity) and [ADR-014](docs/ADR-014-Transport-Host-Identity.md) (accepted by the
+  owner).
 
 <a id="130"></a>
 

@@ -1,9 +1,11 @@
 # ADR-014: An opt-in name for the SMTP transport
 
-**Status:** PROPOSED, AWAITING THE OWNER'S ACCEPTANCE. The owner decided during the review of the change for
-[issue #26](https://github.com/Maatify/email-delivery/issues/26) that the new behavior is opt-in and the default stays as it is;
-this ADR records that decision. It is implemented on that change's branch, and not accepted, merged or released.
-Release allocation is the owner's decision.
+**Status:** ACCEPTED, not yet released. The owner accepted this ADR on 2026-12-05 in
+[their decision on the pull request](https://github.com/Maatify/email-delivery/pull/27#issuecomment-7445807037): the new behavior is opt-in and the
+default stays as it is, which differs on purpose from the default the original
+[issue #26](https://github.com/Maatify/email-delivery/issues/26) suggested. Acceptance is not permission to merge or release.
+The change is implemented on its branch and is neither merged nor released; release authorization is a separate decision
+that this ADR does not make.
 
 **Date:** 2026-12-05
 
@@ -81,7 +83,8 @@ decision the transport had no setting that stops it.
   evaluate or publish SPF, DKIM or DMARC and does not take that on. The envelope sender and the `From` header are not
   changed by this setting.
 - **Release impact.** A new public optional setting with no default change is a minor version change under SemVer.
-  The owner decides the version and whether it ships together with the dependency fix of issue #25.
+  The owner's decision for the next release is 1.4.0 ([ADR-013](ADR-013-PHPMailer-Security-Floor.md)), the release that
+  carries the PHPMailer floor of issue #25; this ADR does not authorize a release.
 - **Evidence.** `tests/Unit/SmtpEmailTransportIdentityTest.php` sends through the real transport to an in-test SMTP
   server and asserts the bytes received: that the default is unchanged (the name PHPMailer resolves on its own), and that
   an explicit value names the `Message-ID` domain and the `EHLO`/`HELO` argument. `tests/Unit/TransportHostnameTest.php`

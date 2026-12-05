@@ -86,7 +86,7 @@ null/other values disable AutoTLS. The DTO does not validate a provider's TLS po
 mandatory encryption. The constructor does not send. Transport errors use `EmailTransportException`;
 success is not proof of mailbox delivery. By default PHPMailer's own naming applies, so the machine's own name (or
 `SERVER_NAME`) can appear in the generated `Message-ID` and in `EHLO`/`HELO`. Unreleased
-([ADR-014](../ADR-014-Transport-Host-Identity.md), awaiting the owner's acceptance): the optional
+([ADR-014](../ADR-014-Transport-Host-Identity.md), accepted by the owner): the optional
 `EmailTransportConfigDTO::$hostname` replaces it in both places, for example with the sender's domain, and is recommended;
 an explicit value must be an ASCII fully qualified domain name of at least two labels once converted: a name with non-ASCII
 characters is converted to ASCII when `ext-intl` is loaded (the validation runs on the ASCII result) and rejected without it,
