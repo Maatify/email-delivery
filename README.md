@@ -84,7 +84,8 @@ Version 1.3.0 requires PHP 8.2+, JSON and PDO, plus `maatify/crypto`, Twig, PHPM
 `symfony/polyfill-mbstring` (`mb_strcut` without the mbstring extension). Published 1.2.0 requires PHPMailer `^6.9`
 and does not declare the polyfill directly; these dependency changes are not part of 1.2.0.
 **Unreleased on `main`:** PHPMailer is `^7.4.1` only. PHPMailer published no 6.x release that fixes its December 2026
-security advisories, so 6.x and 7.0.0–7.4.0 are no longer accepted; see
+security advisories: 6.x and 7.0.0–7.3.0 are affected and 7.4.0 is the first fixed release. The accepted floor is 7.4.1
+(7.4.0 is not affected, but reports itself as 7.3.0 and its tag moved), so 6.x and 7.0.0–7.4.0 are no longer accepted; see
 [PHPMailer 7.4.1 or later](docs/book/transport.md#phpmailer-741-or-later) and
 [ADR-013](docs/ADR-013-PHPMailer-Security-Floor.md). Published 1.3.0 still accepts `^6.9 || ^7.0`.
 The production keyed and synthetic storage paths use MySQL/MariaDB with `pdo_mysql` and the package-owned

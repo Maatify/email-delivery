@@ -49,17 +49,21 @@ Upstream had assigned no CVE identifiers when these were published (the 7.4.0 re
 
 ## Decision
 
-1. Declare `phpmailer/phpmailer` `^7.4.1`. This excludes every affected release and every 6.x release, is a range
-   rather than an exact pin, and stops at the next major version as before.
+1. Declare `phpmailer/phpmailer` `^7.4.1`. This excludes every affected release (6.x and 7.0.0–7.3.0) and 7.4.0, is a
+   range rather than an exact pin, and stops at the next major version as before. There are two floors: the
+   security-fix floor is 7.4.0, the first release that contains the fixes (7.4.0 itself is not affected), and the
+   accepted floor, where the range starts, is 7.4.1.
 2. Do not retain 6.x: no 6.x release is fixed, and a range that admits one leaves a known advisory installable.
-3. Floor at 7.4.1, not 7.4.0, for the reasons above. A lowest-versions resolution then installs a release whose
-   `X-Mailer` header matches Composer's version, which the real-SMTP test asserts.
+3. Accept from 7.4.1, not 7.4.0, for the packaging reasons above (not because 7.4.0 is affected). A lowest-versions
+   resolution then installs a release whose `X-Mailer` header matches Composer's version, which the real-SMTP test asserts.
 4. Keep the public transport contract (`EmailTransportInterface`, `SmtpEmailTransport`, `EmailTransportConfigDTO`),
    the PHP requirement (`^8.2`) and the transport's use of PHPMailer unchanged.
 5. Guard it: `tests/Unit/PhpMailerConstraintTest.php` fails when the declared range admits a known affected release
-   (or 7.4.0), stops admitting the floor and later compatible releases, or no longer matches the lowest CI leg. CI runs
-   the full suite on the floor and on the latest release the range allows, then `composer audit --locked --no-dev`.
-   No advisory is ignored or suppressed anywhere.
+   or 7.4.0, stops admitting the accepted floor and later compatible releases (an exact pin or a `~` range), continues
+   past the next major version, or when the lowest CI leg is not exactly the floor or the latest CI leg is not exactly
+   the declared range. Negative controls in the test show that each of those is detected. CI runs the full suite on the
+   floor and on the declared range (the latest release it allows), checks that the resolved release satisfies the leg
+   exactly (not by prefix), then runs `composer audit --locked --no-dev`. No advisory is ignored or suppressed anywhere.
 
 ## Consequences
 
@@ -74,6 +78,7 @@ Upstream had assigned no CVE identifiers when these were published (the 7.4.0 re
 ## Alternatives considered
 
 - **`^6.9.x || ^7.4.1` or any 6.x kept:** rejected, no 6.x release is fixed.
-- **`^7.4.0`:** same code, but the 7.4.0 tree reports 7.3.0 and its tag moved; rejected for the reasons above.
+- **`^7.4.0`:** the security-fix floor, same code and not affected, but the 7.4.0 tree reports 7.3.0 and its tag moved;
+  rejected for the reasons above.
 - **An exact pin or `~7.4.1`:** rejected as an unnecessary pin; later compatible 7.x releases stay installable.
 - **Relying on Composer's advisory blocking:** rejected, it is the consumer's setting and Composer version.

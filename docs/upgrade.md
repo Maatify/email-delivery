@@ -130,8 +130,10 @@ server, on PHPMailer 6.9.0 and on the latest 7.x.
 ## PHPMailer 7.4.1 or later — Unreleased
 
 Unreleased `main` accepts only `phpmailer/phpmailer` `^7.4.1` ([ADR-013](ADR-013-PHPMailer-Security-Floor.md), awaiting
-owner acceptance), because PHPMailer 6.x and 7.0.0–7.4.0 are affected by upstream security advisories (see the
-[transport book](book/transport.md#phpmailer-741-or-later)). No SQL or code change is needed. An application that
+owner acceptance). PHPMailer 6.x and 7.0.0–7.3.0 are affected by upstream security advisories and 7.4.0 is the first
+release that fixes them (see the [transport book](book/transport.md#phpmailer-741-or-later)). The floor is 7.4.1
+rather than 7.4.0 only because 7.4.0 reports itself as 7.3.0 and its git tag was moved after Packagist indexed it;
+7.4.0 itself is not affected. No SQL or code change is needed. An application that
 requires `phpmailer/phpmailer` itself must allow `^7.4.1` before it can install the new release: an application pinned to
 PHPMailer 6.x (for example `^6.9`) gets a Composer conflict and stays on the version it has. Move it with
 `composer require phpmailer/phpmailer:^7.4.1`, then `composer audit`. The application's own PHPMailer calls are not part of

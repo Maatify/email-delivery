@@ -92,11 +92,12 @@ jobs:
 
       - name: Show and check the resolved PHPMailer
         env:
-          # An exact leg must resolve to exactly that release; the range leg to any 7.x.
-          PHPMAILER_EXPECTED: ${{ startsWith(matrix.phpmailer, '^') && '7.' || matrix.phpmailer }}
+          PHPMAILER_LEG: ${{ matrix.phpmailer }}
+        # The resolved release must satisfy the matrix leg exactly: an exact leg admits that release only (a prefix
+        # test would accept 7.4.10 for 7.4.1), the range leg any release the declared range allows.
         run: |
           composer show phpmailer/phpmailer | grep -E '^(name|versions)'
-          php -r 'require "vendor/autoload.php"; $v = ltrim((string) Composer\InstalledVersions::getPrettyVersion("phpmailer/phpmailer"), "v"); $want = (string) getenv("PHPMAILER_EXPECTED"); echo "Resolved PHPMailer $v (expected $want*)\n"; exit(str_starts_with($v, $want) ? 0 : 1);'
+          php -r 'require "vendor/autoload.php"; $v = ltrim((string) Composer\InstalledVersions::getPrettyVersion("phpmailer/phpmailer"), "v"); $leg = (string) getenv("PHPMAILER_LEG"); echo "Resolved PHPMailer $v (matrix leg $leg)\n"; exit(Composer\Semver\Semver::satisfies($v, $leg) ? 0 : 1);'
 
       # Fail on any known advisory in what a consumer installs: the resolved production dependencies,
       # including the PHPMailer leg above. Advisories are never ignored here.
