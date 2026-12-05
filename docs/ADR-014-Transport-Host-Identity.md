@@ -25,7 +25,7 @@ Both were reproduced against the published code with the real transport and a lo
 receives: on the command line both followed the machine's own name; in a web request both followed `SERVER_NAME`;
 and the `HELO` fallback carried the same name. Sender authentication (SPF, DKIM, DMARC) is unaffected: the problem is
 that an internal host name can be disclosed to every recipient and that the `Message-ID` domain need not match the
-`From` domain. The same precedence code exists in PHPMailer 6.9.0 and 7.x; the reproduction ran on 7.4.1. Before this
+`From` domain. The reproduction ran on PHPMailer 7.4.1, the floor the package now requires ([ADR-013](ADR-013-PHPMailer-Security-Floor.md)). Before this
 decision the transport had no setting that stops it.
 
 ## Decision
@@ -37,7 +37,7 @@ decision the transport had no setting that stops it.
    `Message-ID` domain and the `EHLO`/`HELO` name come from PHPMailer's own resolution, exactly as before: no derivation from
    `fromAddress`, no new failure at `send()`. The documentation says plainly that by default the machine's own name can
    appear in both places, and recommends setting `hostname`, for example to the sender's domain.
-3. **When it is set,** the transport sets PHPMailer's `Hostname` to it, a supported public property on 6.x and 7.x that
+3. **When it is set,** the transport sets PHPMailer's `Hostname` to it, a public property of PHPMailer that
    `serverHostname()` reads before anything else. PHPMailer keeps generating the unique part of the `Message-ID`.
    The machine's own name and `SERVER_NAME` are then not used.
 4. **One strict rule for the value:** an ASCII fully qualified domain name of at least two labels, each 1 to 63

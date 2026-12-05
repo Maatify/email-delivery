@@ -14,7 +14,8 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * The real SMTP path: SmtpEmailTransport talks to an isolated test SMTP server (Mailpit) whose HTTP API shows what
- * arrived. It runs on whichever PHPMailer major Composer resolved; CI runs it on PHPMailer 6.9.0 and on 7.x.
+ * arrived. It runs on whichever PHPMailer release Composer resolved; CI runs it on PHPMailer 7.4.1 (the lowest the
+ * declared range allows) and on the latest release the range allows.
  *
  * Configure EMAIL_DELIVERY_SMTP_HOST, EMAIL_DELIVERY_SMTP_PORT and EMAIL_DELIVERY_SMTP_API_URL (the server's HTTP API,
  * for example http://127.0.0.1:8025). EMAIL_DELIVERY_SMTP_REQUIRED=1 turns a missing configuration into a failure.
