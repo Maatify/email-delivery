@@ -82,7 +82,11 @@ transport call. `SmtpEmailTransport` configures PHPMailer from `EmailTransportCo
 HTML subject/body with optional Reply-To. `encryption='tls'` enables STARTTLS, `'ssl'` enables SMTPS;
 null/other values disable AutoTLS. The DTO does not validate a provider's TLS policy or enforce
 mandatory encryption. The constructor does not send. Transport errors use `EmailTransportException`;
-success is not proof of mailbox delivery. See [SMTP configuration](../how-to/configure-smtp.md).
+success is not proof of mailbox delivery. Unreleased ([ADR-013](../ADR-013-Transport-Host-Identity.md), awaiting the
+owner's acceptance): the transport names itself by `EmailTransportConfigDTO::$hostname`, else by the domain of
+`fromAddress`, in the generated `Message-ID` and in `EHLO`/`HELO`, and never by the machine's own name; an explicit
+value that is not an ASCII fully qualified domain name throws `InvalidArgumentException` at construction, and a
+From domain that is not one fails `send()` with `EmailTransportException`. See [SMTP configuration](../how-to/configure-smtp.md).
 
 ## Worker
 
@@ -140,7 +144,7 @@ exception detail must not be exposed publicly without application redaction.
 ## Complete Public Runtime API inventory
 
 The following declarations enumerate the supported types, own public constructors/methods, DTO
-properties and enum cases. Types under `Queue/Internal` and `Synthetic/Internal`, private helpers,
+properties and enum cases. Types under `Queue/Internal`, `Synthetic/Internal` and `Transport/Internal`, private helpers,
 tests and contributor/release scripts are not supported consumer APIs. Public visibility alone does
 not confer a stable consumer contract. Keep this block synchronized with the actual supported types;
 `composer check:docs` detects signature/inventory drift without rewriting this document.
@@ -161,6 +165,7 @@ public readonly ?string $encryption;
 public readonly int $timeoutSeconds;
 public readonly string $charset;
 public readonly int $debugLevel;
+public readonly ?string $hostname;
 public function __construct(
     string $host,
     int $port,
@@ -172,6 +177,7 @@ public function __construct(
     int $timeoutSeconds = 10,
     string $charset = 'UTF-8',
     int $debugLevel = 0,
+    ?string $hostname = NULL,
 );
 ```
 

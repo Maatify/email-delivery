@@ -4,7 +4,7 @@
 
 Supply application-managed SMTP configuration to the readonly `EmailTransportConfigDTO`. The
 constructor's required fields are host, port, username, password, fromAddress and fromName. Optional
-fields are encryption=null, timeoutSeconds=10, charset='UTF-8' and debugLevel=0.
+fields are encryption=null, timeoutSeconds=10, charset='UTF-8', debugLevel=0 and hostname=null.
 
 This reusable factory constructs an adapter; it does not send or connect until the application invokes it.
 Arguments come from your secret/configuration system, not literal production credentials in an example.
@@ -39,3 +39,29 @@ The default null (and values other than these two strings) disable AutoTLS and l
 the DTO does not enforce an encryption policy. Configure it deliberately rather than assuming a default
 prevents plaintext. Keep credentials and debug output restricted; diagnostics can expose message data.
 The transport supplies HTML only, with optional Reply-To. SMTP return is not proof of mailbox receipt.
+
+## Name the sending host (Message-ID and EHLO) — Unreleased
+
+By default the transport names itself by the domain of `fromAddress`, in the generated `Message-ID` header and in
+`EHLO`/`HELO`. It never uses `SERVER_NAME` or the machine's own name, so an internal host name is not sent to
+recipients. Set the optional `hostname` only when the name should differ from the From domain, for example a sending
+subdomain, or to keep a name you used before:
+
+```php
+use Maatify\EmailDelivery\Config\EmailTransportConfigDTO;
+
+$config = new EmailTransportConfigDTO(
+    host: $host,
+    port: $port,
+    username: $username,
+    password: $password,
+    fromAddress: 'no-reply@example.com',
+    fromName: 'Example',
+    encryption: 'tls',
+    hostname: 'mail.example.com',
+);
+```
+
+The value must be an ASCII fully qualified domain name of at least two labels, without whitespace or a trailing dot;
+anything else throws `InvalidArgumentException` when the DTO is built. It is stored in lower case. See
+[host identity](../book/transport.md#host-identity) and [ADR-013](../ADR-013-Transport-Host-Identity.md).

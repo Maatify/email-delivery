@@ -125,6 +125,20 @@ The package accepts `phpmailer/phpmailer` `^6.9 || ^7.0`, so an application can 
 to 7. Nothing in the application changes. CI runs the suite, including a real SMTP send to an isolated test
 server, on PHPMailer 6.9.0 and on the latest 7.x.
 
+## Message-ID domain and EHLO name — Unreleased
+
+No SQL change. Upgrading changes what the SMTP transport sends, with no configuration change:
+the generated `Message-ID` domain and the `EHLO`/`HELO` name become the domain of `fromAddress` (lower case) where they
+were `SERVER_NAME` or the machine's own name. Check before upgrading:
+
+- A relay that allow-lists `EHLO` names, or that requires the name to resolve, must accept the sender domain; otherwise
+  set `EmailTransportConfigDTO::$hostname` to the name it expects. Setting `hostname` to the previous name restores it.
+- A From domain that is not an ASCII fully qualified domain name (an address literal, or a domain that is not UTF-8 or,
+  without `ext-intl`, not ASCII) now fails `send()` with `EmailTransportException`; set `hostname` to send from it.
+- Anything that parses the `Message-ID` domain of mail the application sent sees the sender domain from now on.
+
+See [host identity](book/transport.md#host-identity) and [ADR-013](ADR-013-Transport-Host-Identity.md).
+
 ## Worker processing lease — 1.3.0
 
 No other SQL change is needed. The upgraded worker stamps and renews `updated_at` on `processing` rows and

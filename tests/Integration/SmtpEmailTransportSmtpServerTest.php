@@ -62,6 +62,18 @@ final class SmtpEmailTransportSmtpServerTest extends TestCase
         $installed = InstalledVersions::getPrettyVersion('phpmailer/phpmailer');
         self::assertIsString($installed);
         self::assertSame(['PHPMailer ' . ltrim($installed, 'v') . ' (https://github.com/PHPMailer/PHPMailer)'], $headers['X-Mailer'] ?? null);
+
+        // The Message-ID is built on the sender's domain, not on the machine that sent it (issue #26). This server
+        // writes the name the client gave in EHLO into the Received header it adds, so that shows the EHLO name too.
+        $messageId = $headers['Message-Id'] ?? null;
+        self::assertIsArray($messageId);
+        self::assertCount(1, $messageId);
+        self::assertIsString($messageId[0]);
+        self::assertMatchesRegularExpression('/^<[A-Za-z0-9]{20,}@example\.test>$/', $messageId[0]);
+        $received = $headers['Received'] ?? null;
+        self::assertIsArray($received);
+        self::assertIsString($received[0] ?? null);
+        self::assertStringStartsWith('from example.test ', $received[0]);
     }
 
     public function testAnUnreachableServerIsATransportFailure(): void

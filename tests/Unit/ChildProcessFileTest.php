@@ -135,7 +135,7 @@ final class ChildProcessFileTest extends TestCase
     public function testChildScriptsUsePlainFileWritesOnlyForPresenceOnlyMarkers(): void
     {
         $scripts = glob(dirname(__DIR__) . '/Support/*-*.php') ?: [];
-        self::assertSame(['email-enqueue-worker.php', 'email-outcome-writer.php', 'synthetic-email-process.php'], array_map('basename', $scripts));
+        self::assertSame(['email-enqueue-worker.php', 'email-outcome-writer.php', 'smtp-capture-sink.php', 'synthetic-email-process.php'], array_map('basename', $scripts));
         $plainWrites = [];
         foreach ($scripts as $script) {
             preg_match_all('/\bfile_put_contents\s*\(\s*([^,]+),/', (string) file_get_contents($script), $calls);
