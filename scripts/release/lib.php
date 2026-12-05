@@ -95,13 +95,14 @@ function verifyMarkdownFences(string $markdown, string $path = 'Markdown'): void
 }
 
 /** Reject live release-state claims in distributed consumer text unless their time boundary is explicit. */
-function verifyPublicationClaimsAreTemporal(string $root): void
+function verifyPublicationClaimsAreTemporal(string $root, string $version): void
 {
+    $target = preg_quote($version, '/');
     $qualifier = '/\b(?:at|as of) qualification\b|\bat (?:the )?(?:preparation )snapshot\b|\bat the time of this maintainer preparation review\b|\bat publication update\b/i';
     $mutableClaim = '/\blatest\b.{0,120}\bpublished\b|\bpublished\b.{0,100}\blatest\b'
         . '|\b(?:unpublished|not published|being prepared|not yet available|not yet published)\b'
         . '|\bpublication state\b|\bonly after\b.{0,80}\bpublished\b|\buntil then\b'
-        . '|\bcandidate-only\b|\bprepared (?:1\.3\.0|source|candidate)\b|\b1\.3\.0\s+candidate\b'
+        . '|\bcandidate-only\b|\bprepared (?:' . $target . '|source|candidate)\b|\b' . $target . '\s+candidate\b'
         . '|\b(?:current|currently)\b.{0,40}\bpublished\b/i';
 
     foreach (requiredFiles($root) as $path) {
@@ -267,7 +268,7 @@ function verifyIdentity(string $root, string $version): void
     ensure(str_contains($readme, 'Publication state **at qualification**: **unpublished**.'), 'README must preserve the qualification publication snapshot.');
     ensure(str_contains($readme, $qualificationBaselineLine), 'README qualification published baseline differs from the observed baseline.');
     if (!$published) {
-        ensure(str_contains($readme, 'At qualification, install') && str_contains($readme, 'when 1.3.0 is available from Packagist'), 'Missing qualification installation boundary.');
+        ensure(str_contains($readme, 'At qualification, install') && str_contains($readme, 'when ' . $version . ' is available from Packagist'), 'Missing qualification installation boundary.');
         ensure(str_contains($securityFacts, 'At qualification, version **' . $baseline . '** was the latest **published** version within the supported 1.x line.'),
             'Security policy latest published version differs from the observed baseline.');
         ensure(str_contains($securityFacts, 'At qualification, version **' . $version . '** was an **unpublished** release target'),
@@ -299,7 +300,7 @@ function verifyIdentity(string $root, string $version): void
         ensure(($target['publication_evidence_url'] ?? null) === 'https://github.com/Maatify/email-delivery/releases/download/v' . $version . '/publication-verification.json', 'Exact external publication evidence is required.');
     }
     ensure(str_contains($security, '**' . $version . '**') && str_contains($security, '| 1.x'), 'Security identity/support is inconsistent.');
-    verifyPublicationClaimsAreTemporal($root);
+    verifyPublicationClaimsAreTemporal($root, $version);
     ensure(str_contains($security, 'security@maatify.dev'), 'Security lifecycle/reporting mismatch.');
     foreach (['docs/guides/USAGE_GUIDE.md', 'docs/reference/PACKAGE_REFERENCE.md', 'examples/README.md', 'llms.txt', 'CONTRIBUTING.md', 'CODE_OF_CONDUCT.md', 'LICENSE'] as $file) {
         ensure(is_file($root . '/' . $file), 'Required consumer file missing: ' . $file);
