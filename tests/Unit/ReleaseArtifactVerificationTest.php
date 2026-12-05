@@ -59,6 +59,18 @@ final class ReleaseArtifactVerificationTest extends TestCase
         self::assertCount(count($required), verifyZip($path, $this->directory, $required));
     }
 
+    public function testPublishedTargetAllowsFutureUnreleasedChanges(): void
+    {
+        $this->makePublishedFixture();
+        verifyIdentity($this->directory, '1.4.0');
+        $file = $this->directory . '/CHANGELOG.md';
+        $content = (string) file_get_contents($file);
+        self::assertStringContainsString("## [Unreleased]\n", $content);
+        self::assertStringContainsString('## [1.4.0] - 2026-11-23', $content, 'The fixture must be in the published state.');
+        file_put_contents($file, str_replace("## [Unreleased]\n", "## [Unreleased]\n\n### Added\n- Prepare the next release.\n", $content));
+        verifyIdentity($this->directory, '1.4.0');
+    }
+
     /** @return iterable<string, array{string, string, string}> */
     public static function staleIdentity(): iterable
     {
@@ -91,9 +103,13 @@ final class ReleaseArtifactVerificationTest extends TestCase
         yield 'README latest release' => ['README.md', 'latest externally published version **at qualification**', 'latest externally published version currently'];
         yield 'security latest release' => ['SECURITY.md', 'At qualification, version **1.3.0** was the latest **published**', 'Version **1.3.0** is the latest **published**'];
         yield 'release notes status' => ['docs/releases/1.4.0-notes.md', 'at qualification, target 1.4.0 was **unpublished**', 'target 1.4.0 is **unpublished**'];
-        yield 'prepared source claim' => ['examples/README.md', 'target 1.3.0. Worker reconnect', 'follow the prepared 1.4.0 source. Worker reconnect'];
-        yield 'example source publication claim' => ['examples/worker-runner.php', 'This example follows 1.3.0;', 'This example follows the unpublished 1.4.0 candidate;'];
-        yield 'SVG candidate label' => ['docs/assets/architecture-diagram.svg', '1.3.0 reclaims expired processing leases.', '1.4.0 candidate reclaims expired leases.'];
+        yield 'prepared source claim, target' => ['examples/README.md', 'target 1.3.0. Worker reconnect', 'follow the prepared 1.4.0 source. Worker reconnect'];
+        yield 'prepared source claim, previous version' => ['examples/README.md', 'target 1.3.0. Worker reconnect', 'follow the prepared 1.3.0 source. Worker reconnect'];
+        yield 'prepared source claim, older version' => ['examples/README.md', 'target 1.3.0. Worker reconnect', 'follow the prepared 1.2.0 source. Worker reconnect'];
+        yield 'example source publication claim, target' => ['examples/worker-runner.php', 'This example follows 1.3.0;', 'This example follows the unpublished 1.4.0 candidate;'];
+        yield 'example source publication claim, previous version' => ['examples/worker-runner.php', 'This example follows 1.3.0;', 'This example follows the unpublished 1.3.0 candidate;'];
+        yield 'SVG candidate label, target' => ['docs/assets/architecture-diagram.svg', '1.3.0 reclaims expired processing leases.', '1.4.0 candidate reclaims expired leases.'];
+        yield 'SVG candidate label, previous version' => ['docs/assets/architecture-diagram.svg', '1.3.0 reclaims expired processing leases.', '1.3.0 candidate reclaims expired leases.'];
     }
 
     #[DataProvider('unqualifiedPublicationClaims')]
@@ -105,6 +121,17 @@ final class ReleaseArtifactVerificationTest extends TestCase
         file_put_contents($file, str_replace($before, $after, $content));
         $this->expectException(RuntimeException::class);
         verifyIdentity($this->directory, '1.4.0');
+    }
+
+    public function testQualifiedHistoricalCandidateWordingForAnyVersionStillPasses(): void
+    {
+        $file = $this->directory . '/examples/README.md';
+        $content = (string) file_get_contents($file);
+        file_put_contents($file, $content
+            . "\nAt the time of this maintainer preparation review, the 1.3.0 candidate was unpublished.\n"
+            . "At qualification, the prepared 1.2.0 source was unpublished.\n");
+        verifyIdentity($this->directory, '1.4.0');
+        $this->addToAssertionCount(1);
     }
 
     public function testHistoricalAndCurrentPublicationClaimsInOneSentenceCannotShareQualifier(): void
