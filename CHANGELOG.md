@@ -7,6 +7,28 @@ see [release preparation](docs/release-preparation.md) for qualification and pub
 
 ## [Unreleased]
 
+### Security
+- `phpmailer/phpmailer` is now `^7.4.1` (#25), replacing `^6.9 || ^7.0`. The old range admitted every release
+  before PHPMailer's December 2026 security release, which fixes eight upstream advisories (STARTTLS buffer
+  handling, IDN address encoding, SMTPUTF8 address lists, attachment name and MIME type, `Priority` and DKIM
+  header values, `html2text()` backtracking). PHPMailer published no 6.x release with those fixes, so 6.x cannot
+  be kept. Details, sources and which advisories the transport can reach: the
+  [transport book](docs/book/transport.md#phpmailer-741-or-later) and
+  [ADR-013](docs/ADR-013-PHPMailer-Security-Floor.md) (awaiting owner acceptance).
+
+### Changed
+- An application that requires PHPMailer 6.x (for example `^6.9`) can no longer install the next release of this
+  package until it moves to PHPMailer `^7.4.1`; see the [upgrade guide](docs/upgrade.md#phpmailer-741-or-later).
+  The PHP requirement (`^8.2`) and the public transport contract (`EmailTransportInterface`, `SmtpEmailTransport`,
+  `EmailTransportConfigDTO`) are unchanged.
+- CI runs the suite, including the real-SMTP test, on PHPMailer 7.4.1 (the floor) and on the latest release the range
+  allows, instead of 6.9.0 and `^7.0`, then runs `composer audit --locked --no-dev`.
+
+### Added
+- `tests/Unit/PhpMailerConstraintTest.php`: fails if the declared PHPMailer range admits a release below the security
+  floor or becomes an exact pin, or if the lowest CI leg stops matching the declared floor. `composer/semver` is now a
+  direct development dependency.
+
 <a id="130"></a>
 
 ## [1.3.0] - 2026-11-23

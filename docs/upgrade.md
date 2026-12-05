@@ -125,6 +125,18 @@ The package accepts `phpmailer/phpmailer` `^6.9 || ^7.0`, so an application can 
 to 7. Nothing in the application changes. CI runs the suite, including a real SMTP send to an isolated test
 server, on PHPMailer 6.9.0 and on the latest 7.x.
 
+<a id="phpmailer-741-or-later"></a>
+
+## PHPMailer 7.4.1 or later — Unreleased
+
+Unreleased `main` accepts only `phpmailer/phpmailer` `^7.4.1` ([ADR-013](ADR-013-PHPMailer-Security-Floor.md), awaiting
+owner acceptance), because PHPMailer 6.x and 7.0.0–7.4.0 are affected by upstream security advisories (see the
+[transport book](book/transport.md#phpmailer-741-or-later)). No SQL or code change is needed. An application that
+requires `phpmailer/phpmailer` itself must allow `^7.4.1` before it can install the new release: an application pinned to
+PHPMailer 6.x (for example `^6.9`) gets a Composer conflict and stays on the version it has. Move it with
+`composer require phpmailer/phpmailer:^7.4.1`, then `composer audit`. The application's own PHPMailer calls are not part of
+this package's contract; read PHPMailer's 7.x upgrade notes if it uses PHPMailer directly.
+
 ## Worker processing lease — 1.3.0
 
 No other SQL change is needed. The upgraded worker stamps and renews `updated_at` on `processing` rows and

@@ -83,6 +83,10 @@ The unpinned command `composer require maatify/email-delivery` resolves to the v
 Version 1.3.0 requires PHP 8.2+, JSON and PDO, plus `maatify/crypto`, Twig, PHPMailer (6.9+ or 7), PSR-3 logging and
 `symfony/polyfill-mbstring` (`mb_strcut` without the mbstring extension). Published 1.2.0 requires PHPMailer `^6.9`
 and does not declare the polyfill directly; these dependency changes are not part of 1.2.0.
+**Unreleased on `main`:** PHPMailer is `^7.4.1` only. PHPMailer published no 6.x release that fixes its December 2026
+security advisories, so 6.x and 7.0.0–7.4.0 are no longer accepted; see
+[PHPMailer 7.4.1 or later](docs/book/transport.md#phpmailer-741-or-later) and
+[ADR-013](docs/ADR-013-PHPMailer-Security-Floor.md). Published 1.3.0 still accepts `^6.9 || ^7.0`.
 The production keyed and synthetic storage paths use MySQL/MariaDB with `pdo_mysql` and the package-owned
 [SQL files](schema/mysql). SQLite is used by legacy tests, not supported as keyed production storage.
 Supply your application PDO, crypto provider/context provider, renderer, transport and logger through DI.

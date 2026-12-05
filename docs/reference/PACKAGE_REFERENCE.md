@@ -16,7 +16,9 @@ PHP ^8.2, JSON and PDO are declared requirements. In 1.3.0, `maatify/crypto`, Tw
 PHPMailer (`^6.9 || ^7.0`), PSR logging and `symfony/polyfill-mbstring` are production dependencies;
 inject instances rather than relying on a framework or environment loader. Published 1.2.0 requires
 PHPMailer `^6.9` and does not directly require the polyfill. The broadened PHPMailer constraint and
-direct polyfill requirement are not included in 1.2.0.
+direct polyfill requirement are not included in 1.2.0. Unreleased `main` narrows PHPMailer to `^7.4.1`
+([ADR-013](../ADR-013-PHPMailer-Security-Floor.md), awaiting owner acceptance); PHPMailer 6.x has no
+release with its December 2026 security fixes.
 SQL adapters use MySQL/MariaDB/PDO MySQL and package schema. SQLite appears only in legacy tests.
 The application owns email intent, authentication/authorization, PDO/keys, template files, SMTP policy,
 process supervision, log redaction, schema migration and synthetic cleanup scheduling.
