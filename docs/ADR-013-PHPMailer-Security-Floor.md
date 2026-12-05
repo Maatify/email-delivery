@@ -27,9 +27,25 @@ a security release that fixes eight advisories, followed the same day by 7.4.1.
 - Composer 2.9 and later refuses to install releases with advisories by default, but that is the consumer's Composer
   and configuration: with an older Composer or `policy.advisories.block` off, the range alone decides.
 - 7.4.0 and 7.4.1 contain the same code for PHP 8.2 and later. The 7.4.0 tree reports itself as 7.3.0
-  (`PHPMailer::VERSION` and the `X-Mailer` header), and its git tag was moved after Packagist indexed it. 7.4.1 changes
-  only the version constants.
+  (`PHPMailer::VERSION` and the `X-Mailer` header), and its git tag was moved after Packagist indexed it: Packagist's
+  `v7.4.0` is commit `3ad2c5e82c`, the GitHub tag `v7.4.0` now points to `04af81495e` (three later commits: a lint path,
+  an openssl test configuration and a PHP 5.5-only host check). 7.4.1 (`4ddb1d8485`, identical on Packagist and as a tag)
+  changes only the version constants.
 - PHPMailer 7.x requires PHP 5.5 or later, `ext-ctype`, `ext-filter` and `ext-hash`, the same as 6.x.
+
+| Advisory | Severity (upstream) | Affected range as published | Fixed | Source |
+| --- | --- | --- | --- | --- |
+| GHSA-48ww-9fvv-776g: data buffered before TLS starts is read as session data after STARTTLS | low (CVSS 3.7) | <= 7.3.0 | 7.4.0 | [advisory](https://github.com/PHPMailer/PHPMailer/security/advisories/GHSA-48ww-9fvv-776g) |
+| GHSA-jr68-w5cp-4rp7: IDN domain punycoded with the wrong `CharSet` | medium | >= 5.2.14 | 7.4.0 | [advisory](https://github.com/PHPMailer/PHPMailer/security/advisories/GHSA-jr68-w5cp-4rp7) |
+| GHSA-wpxm-6j67-ccr4: display-name address injection in SMTPUTF8 mode | medium | 7.1.1 in the field, >= 6.10.0 in the text | 7.4.0 | [advisory](https://github.com/PHPMailer/PHPMailer/security/advisories/GHSA-wpxm-6j67-ccr4) |
+| GHSA-jqw7-rprw-3x24: backslash in attachment name | medium (CVSS 5.3) | <= 7.1.1 | 7.4.0 | [advisory](https://github.com/PHPMailer/PHPMailer/security/advisories/GHSA-jqw7-rprw-3x24) |
+| GHSA-6p6c-7gc2-3mpg: CRLF in attachment MIME type | medium (CVSS 5.4) | >= 6.0.0, < 7.1.2 | 7.4.0 | [advisory](https://github.com/PHPMailer/PHPMailer/security/advisories/GHSA-6p6c-7gc2-3mpg) |
+| GHSA-m63c-qqvj-57cp: CRLF in `Priority` | medium | <= 7.1.1 | 7.4.0 | [advisory](https://github.com/PHPMailer/PHPMailer/security/advisories/GHSA-m63c-qqvj-57cp) |
+| GHSA-69mx-xjj2-3m35: CRLF in DKIM properties | medium | <= 7.1.1 | 7.4.0 | [advisory](https://github.com/PHPMailer/PHPMailer/security/advisories/GHSA-69mx-xjj2-3m35) |
+| GHSA-8pm4-gwh7-hq8h: `html2text()` regular-expression backtracking | medium (CVSS 5.3) | <= 7.1.1 | 7.4.0 | [advisory](https://github.com/PHPMailer/PHPMailer/security/advisories/GHSA-8pm4-gwh7-hq8h) |
+
+Upstream had assigned no CVE identifiers when these were published (the 7.4.0 release notes say so). Release notes:
+[v7.4.0](https://github.com/PHPMailer/PHPMailer/releases/tag/v7.4.0) and [v7.4.1](https://github.com/PHPMailer/PHPMailer/releases/tag/v7.4.1).
 
 ## Decision
 
