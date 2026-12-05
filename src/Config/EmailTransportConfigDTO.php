@@ -10,11 +10,11 @@ use Maatify\EmailDelivery\Transport\Internal\TransportHostname;
 readonly class EmailTransportConfigDTO
 {
     /**
-     * @param string|null $hostname the name this client gives itself: the domain of the generated Message-ID and
-     *                              the name in EHLO/HELO. Null (the default) uses the domain of `$fromAddress`,
-     *                              never the machine name. An explicit value must be an ASCII fully qualified
-     *                              domain name of at least two labels (Unicode is converted when ext-intl is loaded)
-     *                              and is stored in lower case.
+     * @param string|null $hostname opt-in: the name this client gives itself, used as the domain of the generated
+     *                              Message-ID and as the name in EHLO/HELO. Null (the default) leaves PHPMailer's own
+     *                              naming unchanged, which is `SERVER_NAME` or, in a worker, the machine's own name.
+     *                              An explicit value must be an ASCII fully qualified domain name of at least two
+     *                              labels (Unicode is converted when ext-intl is loaded) and is stored in lower case.
      *
      * @throws InvalidArgumentException when `$hostname` is not a fully qualified domain name
      */
@@ -36,6 +36,6 @@ readonly class EmailTransportConfigDTO
             : TransportHostname::normalize($hostname, 'EmailTransportConfigDTO::$hostname');
     }
 
-    /** The validated, lower-case name set by the constructor's `$hostname`, or null to derive it from `$fromAddress`. */
+    /** The validated, lower-case name set by the constructor's `$hostname`, or null to leave PHPMailer's own naming. */
     public ?string $hostname;
 }

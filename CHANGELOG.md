@@ -8,23 +8,17 @@ see [release preparation](docs/release-preparation.md) for qualification and pub
 ## [Unreleased]
 
 ### Added
-- `EmailTransportConfigDTO::$hostname` (#26, optional last constructor argument, default `null`): the name the SMTP
-  transport gives itself, used as the domain of the generated `Message-ID` and as the `EHLO`/`HELO` name. An explicit
-  value must be an ASCII fully qualified domain name of at least two labels and is stored in lower case; a Unicode name is
-  converted when `ext-intl` is loaded and rejected otherwise; anything else, including a single label, an IP address or
-  literal, a trailing dot and whitespace (not trimmed), throws `InvalidArgumentException` at construction. See
-  [host identity](docs/book/transport.md#host-identity) and [ADR-013](docs/ADR-013-Transport-Host-Identity.md),
-  proposed and awaiting the owner's acceptance.
-
-### Changed
-- `SmtpEmailTransport` no longer lets PHPMailer name the sending client (#26). The `Message-ID` domain and the
-  `EHLO`/`HELO` name used to follow `SERVER_NAME`, or in a worker (no web request) the machine's own name, so an internal
-  host name was sent to every recipient and to the SMTP server. They are now `hostname` when set, else the domain of
-  `fromAddress` (lower case, punycode for an internationalized domain). This changes what is sent for every consumer
-  without a configuration change; set `hostname` to a previous name to restore it. Interface, constructor and `send()`
-  signatures are unchanged. A From domain that is not an ASCII fully qualified domain name (for example an address
-  literal) now fails `send()` with `EmailTransportException` before any connection, never falling back to the machine's
-  own name; setting `hostname` makes it send. See the [upgrade guide](docs/upgrade.md#message-id-domain-and-ehlo-name--unreleased).
+- `EmailTransportConfigDTO::$hostname` (#26, optional last constructor argument, default `null`): an opt-in name the SMTP
+  transport gives itself, used as the domain of the generated `Message-ID` and as the `EHLO`/`HELO` name. The default is
+  unchanged by the owner's decision: left null, the transport does not touch PHPMailer's `Hostname`, so both still come from
+  PHPMailer's own choice, `SERVER_NAME` or, in a worker, the machine's own name, which can therefore appear in the `Message-ID`
+  of every message and in `EHLO`. Setting it is recommended, for example to the sender's domain. An explicit value must be an
+  ASCII fully qualified domain name of at least two labels and is stored in lower case; a Unicode name is converted when
+  `ext-intl` is loaded and rejected otherwise; anything else, including a single label, an IP address or literal, a trailing dot
+  and whitespace (not trimmed), throws `InvalidArgumentException` at construction. No change to `EmailTransportInterface`, the
+  `SmtpEmailTransport` constructor or `send()`, and no new failure at `send()`. See
+  [host identity](docs/book/transport.md#host-identity) and [ADR-013](docs/ADR-013-Transport-Host-Identity.md), proposed
+  and awaiting the owner's acceptance.
 
 <a id="130"></a>
 

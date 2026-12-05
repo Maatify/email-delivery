@@ -127,15 +127,15 @@ server, on PHPMailer 6.9.0 and on the latest 7.x.
 
 ## Message-ID domain and EHLO name — Unreleased
 
-No SQL change. Upgrading changes what the SMTP transport sends, with no configuration change:
-the generated `Message-ID` domain and the `EHLO`/`HELO` name become the domain of `fromAddress` (lower case) where they
-were `SERVER_NAME` or the machine's own name. Check before upgrading:
+No SQL change, and no change unless you opt in. Upgrading leaves the SMTP transport sending exactly what it sent before: the
+generated `Message-ID` domain and the `EHLO`/`HELO` name stay PHPMailer's own choice, `SERVER_NAME` or the machine's own name.
+The optional `EmailTransportConfigDTO::$hostname` replaces that name in both places and is recommended, for example set to
+the sender's domain, so that an internal host name does not reach every recipient. Before setting it:
 
-- A relay that allow-lists `EHLO` names, or that requires the name to resolve, must accept the sender domain; otherwise
-  set `EmailTransportConfigDTO::$hostname` to the name it expects. Setting `hostname` to the previous name restores it.
-- A From domain that is not an ASCII fully qualified domain name (an address literal, or a domain that is not UTF-8 or,
-  without `ext-intl`, not ASCII) now fails `send()` with `EmailTransportException`; set `hostname` to send from it.
-- Anything that parses the `Message-ID` domain of mail the application sent sees the sender domain from now on.
+- A relay that allow-lists `EHLO` names, or that requires the name to resolve, must accept the name you choose.
+- Anything that parses the `Message-ID` domain of mail the application sends sees that name once it is set.
+- The value must be an ASCII fully qualified domain name of at least two labels (Unicode needs `ext-intl`); anything else throws
+  `InvalidArgumentException` when the DTO is built.
 
 See [host identity](book/transport.md#host-identity) and [ADR-013](ADR-013-Transport-Host-Identity.md).
 

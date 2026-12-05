@@ -22,23 +22,24 @@ See the [1.3.0 publication record](../releases/1.3.0-publication.md) and [PHPMai
 ## Host identity: Message-ID and EHLO — Unreleased
 
 PHPMailer names the sending client itself, and uses that name as the domain of the generated `Message-ID` header and as
-the argument of `EHLO` (and of `HELO`, when the server rejects `EHLO`). Left alone it picks `SERVER_NAME`, and in a worker
-(no web request) the machine's own name, so an internal host name reached every recipient and the SMTP server.
-The transport now sets the name itself ([ADR-013](../ADR-013-Transport-Host-Identity.md), awaiting the owner's acceptance):
+the argument of `EHLO` (and of `HELO`, when the server rejects `EHLO`). It picks `SERVER_NAME` and, in a worker (no web
+request), the machine's own name. **By default the transport leaves this as it is, so the machine's own name can appear in
+the `Message-ID` of every message you send and in the `EHLO` sent to the SMTP server.** Set the optional `hostname`
+([ADR-013](../ADR-013-Transport-Host-Identity.md), awaiting the owner's acceptance) to avoid that, for example to the
+sender's domain:
 
 | Configuration | Message-ID domain and EHLO/HELO name |
 | --- | --- |
-| `hostname=null` (the default) | the domain of `fromAddress`, lower case, an internationalized domain in its ASCII (punycode) form |
-| `hostname='mail.example.com'` | that name, lower case |
+| `hostname=null` (the default) | unchanged: PHPMailer's own choice, `SERVER_NAME` or the machine's own name |
+| `hostname='mail.example.com'` | that name, lower case, in both places |
 
-`SERVER_NAME` and the machine's own name are never used. An explicit `hostname` must be an ASCII fully qualified
+`SERVER_NAME` and the machine's own name are not used when `hostname` is set. The value must be an ASCII fully qualified
 domain name of at least two labels; the DTO throws `InvalidArgumentException` at construction for anything else
 (a single label, an IP address or literal, a trailing dot, whitespace, an underscore or other character) without trimming
-it. A Unicode name is converted when `ext-intl` is loaded and rejected when it is not. A From domain that is not such a name
-(an address literal such as `user@[192.0.2.1]`, or a domain that is not UTF-8) fails `send()` with `EmailTransportException`
-before any connection, and never falls back to the machine's own name; set `hostname` to send from such an address.
-The envelope sender and the `From` header are still the configured address. To keep a name you chose before this change,
-set `hostname` to it. What an SMTP relay copies from `EHLO` into the headers it adds is the relay's own behavior.
+it. A Unicode name is converted when `ext-intl` is loaded and rejected when it is not. Setting it changes nothing else:
+the envelope sender and the `From` header stay the configured address, and `send()` has no new failure. A relay that
+allow-lists `EHLO` names, or requires the name to resolve, must accept the name you choose. What an SMTP relay copies
+from `EHLO` into the headers it adds is the relay's own behavior.
 
 The readonly DTO does not enforce mandatory encryption, validate a provider's TLS policy or prevent
 plaintext configuration. Set `tls`/`ssl` explicitly with the correct endpoint/port. Do not log credentials

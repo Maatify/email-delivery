@@ -4,20 +4,22 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
-use InvalidArgumentException;
 use Maatify\EmailDelivery\Config\EmailTransportConfigDTO;
 use Maatify\EmailDelivery\DTO\RenderedEmailDTO;
 use Maatify\EmailDelivery\Exception\EmailTransportException;
 use Maatify\EmailDelivery\Transport\SmtpEmailTransport;
-use PHPUnit\Framework\Attributes\DataProvider;
+use PHPMailer\PHPMailer\PHPMailer;
 use PHPUnit\Framework\TestCase;
 use Tests\Support\SmtpCaptureSink;
 
 /**
  * What the transport tells the world about its own host (issue #26, ADR-013): the Message-ID domain every recipient
  * sees and the name given in EHLO/HELO. The real transport sends to an in-test SMTP server, so every assertion is on
- * bytes that crossed a socket. Without a web request there is no SERVER_NAME, and PHPMailer falls back to the
- * machine's own name; with one it uses SERVER_NAME. Neither may reach the wire.
+ * bytes that crossed a socket.
+ *
+ * By default nothing changes: PHPMailer names the client from SERVER_NAME or, in a worker with no web request, from
+ * the machine's own name. That is how the machine name reaches every recipient, and it is the owner's decision to keep
+ * it as the default. The optional `hostname` setting is the way to stop it.
  */
 final class SmtpEmailTransportIdentityTest extends TestCase
 {
@@ -43,67 +45,80 @@ final class SmtpEmailTransportIdentityTest extends TestCase
         }
     }
 
-    public function testTheMessageIdAndTheGreetingUseTheSenderDomainNotTheMachineName(): void
-    {
-        $sent = $this->send('sender@example.com');
+    // --- The default: unchanged, byte for byte, from what PHPMailer resolves on its own.
 
-        self::assertMatchesRegularExpression('/^<[A-Za-z0-9]{20,}@example\.com>$/', $sent['messageId']);
-        self::assertSame('EHLO', $sent['verb']);
-        self::assertSame('example.com', $sent['greeting']);
+    public function testByDefaultTheMessageIdAndTheGreetingStillFollowPhpMailersOwnNaming(): void
+    {
+        $ownName = self::phpMailersOwnName();
         $machine = gethostname();
         self::assertIsString($machine);
-        self::assertNotSame(strtolower($machine), $sent['messageIdDomain']);
-        self::assertNotSame(strtolower($machine), $sent['greeting']);
+        // Pins the premise: with no web request PHPMailer picks the machine's own name (or its fallback for an invalid one).
+        self::assertSame(PHPMailer::isValidHost($machine) ? $machine : 'localhost.localdomain', $ownName);
+
+        $sent = $this->send('sender@example.com');
+
+        self::assertSame($ownName, $sent['messageIdDomain']);
+        self::assertSame('EHLO', $sent['verb']);
+        self::assertSame($ownName, $sent['greeting']);
+        self::assertNotSame('example.com', $sent['messageIdDomain'], 'The From domain is not used unless a hostname is set.');
     }
 
-    public function testAWebServerNameDoesNotReachTheMessageIdOrTheGreeting(): void
+    public function testByDefaultAServerNameStillNamesTheClient(): void
     {
         $_SERVER['SERVER_NAME'] = 'internal-web-01.example.invalid';
 
         $sent = $this->send('sender@example.com');
 
-        self::assertSame('example.com', $sent['messageIdDomain']);
-        self::assertSame('example.com', $sent['greeting']);
-        self::assertStringNotContainsString('internal-web-01', $sent['messageId']);
+        self::assertSame('internal-web-01.example.invalid', $sent['messageIdDomain']);
+        self::assertSame('internal-web-01.example.invalid', $sent['greeting']);
+        self::assertSame(self::phpMailersOwnName(), $sent['messageIdDomain']);
     }
 
-    public function testAnUpperCaseSenderDomainIsLowerCased(): void
+    public function testByDefaultTheHeloFallbackStillCarriesPhpMailersName(): void
     {
-        $sent = $this->send('Sender@Example.COM');
+        $sent = $this->send('sender@example.com', null, rejectEhlo: true);
 
-        self::assertSame('example.com', $sent['messageIdDomain']);
-        self::assertSame('example.com', $sent['greeting']);
+        self::assertTrue($this->sink()->capture()['ehloRejected']);
+        self::assertSame('HELO', $sent['verb']);
+        self::assertSame(self::phpMailersOwnName(), $sent['greeting']);
+        self::assertSame(self::phpMailersOwnName(), $sent['messageIdDomain']);
     }
 
-    public function testTheLastAtSignDecidesTheSenderDomain(): void
+    public function testByDefaultASenderAddressLiteralStillSendsAsBefore(): void
     {
-        $sent = $this->send('"quoted@local"@example.com');
+        $sent = $this->send('sender@[192.0.2.1]');
 
-        self::assertSame('example.com', $sent['messageIdDomain']);
-        self::assertSame('example.com', $sent['greeting']);
+        self::assertSame(self::phpMailersOwnName(), $sent['messageIdDomain']);
+        self::assertSame('FROM:<sender@[192.0.2.1]>', $sent['mailFrom']);
     }
 
-    public function testAnInternationalizedSenderDomainIsUsedInItsAsciiForm(): void
+    public function testAnInvalidSenderAddressStillFailsInPhpMailerAsBefore(): void
     {
-        if (!function_exists('idn_to_ascii')) {
-            self::markTestSkipped('ext-intl converts the internationalized domain; the rejection without it has its own test.');
+        $sink = $this->sink();
+        $config = new EmailTransportConfigDTO('127.0.0.1', $sink->port(), 'fixture-user', 'fixture-password', 'not-an-address', 'Fixture Sender', null, 10);
+
+        try {
+            (new SmtpEmailTransport($config))->send('recipient@example.net', new RenderedEmailDTO('Fixture', '<p>Fixture body.</p>', 'welcome', 'en'));
+            self::fail('An invalid sender address was accepted.');
+        } catch (EmailTransportException $failure) {
+            self::assertStringStartsWith('PHPMailer Error: ', $failure->getMessage());
         }
-
-        $sent = $this->send('sender@bücher.example');
-
-        self::assertSame('xn--bcher-kva.example', $sent['messageIdDomain']);
-        self::assertSame('xn--bcher-kva.example', $sent['greeting']);
-        // The From header carries the same punycode form: one name for the sender everywhere.
-        self::assertSame('Fixture Sender <sender@xn--bcher-kva.example>', $this->sink()->header('From'));
     }
+
+    // --- The setting: an explicit hostname names the client in both places, and the machine's name is gone.
 
     public function testAnExplicitHostnameNamesBothTheMessageIdAndTheGreeting(): void
     {
         $sent = $this->send('sender@example.com', 'Mail.Example.NET');
 
-        self::assertSame('mail.example.net', $sent['messageIdDomain']);
+        self::assertMatchesRegularExpression('/^<[A-Za-z0-9]{20,}@mail\.example\.net>$/', $sent['messageId']);
+        self::assertSame('EHLO', $sent['verb']);
         self::assertSame('mail.example.net', $sent['greeting']);
         self::assertSame('FROM:<sender@example.com>', $sent['mailFrom'], 'The envelope sender stays the From address.');
+        $machine = gethostname();
+        self::assertIsString($machine);
+        self::assertNotSame($machine, $sent['messageIdDomain']);
+        self::assertNotSame($machine, $sent['greeting']);
     }
 
     public function testAnExplicitHostnameWinsOverAServerNameToo(): void
@@ -116,64 +131,46 @@ final class SmtpEmailTransportIdentityTest extends TestCase
         self::assertSame('mail.example.net', $sent['greeting']);
     }
 
-    public function testTheHeloFallbackCarriesTheSameName(): void
+    public function testAnExplicitHostnameNamesTheHeloFallbackToo(): void
     {
-        $sent = $this->send('sender@example.com', null, rejectEhlo: true);
+        $sent = $this->send('sender@example.com', 'mail.example.net', rejectEhlo: true);
 
         self::assertTrue($this->sink()->capture()['ehloRejected']);
         self::assertSame('HELO', $sent['verb']);
-        self::assertSame('example.com', $sent['greeting']);
-        self::assertSame('example.com', $sent['messageIdDomain']);
-    }
-
-    /** @return iterable<string, array{string}> */
-    public static function addressLiteralSenders(): iterable
-    {
-        yield 'IPv4 literal' => ['sender@[192.0.2.1]'];
-        yield 'IPv6 literal' => ['sender@[IPv6:2001:db8::1]'];
-    }
-
-    #[DataProvider('addressLiteralSenders')]
-    public function testASenderDomainThatIsNotANameFailsBeforeAnyConnectionAndNeverFallsBackToTheMachineName(string $from): void
-    {
-        $sink = $this->sink();
-        $config = new EmailTransportConfigDTO('127.0.0.1', $sink->port(), 'fixture-user', 'fixture-password', $from, 'Fixture Sender', null, 10);
-
-        try {
-            (new SmtpEmailTransport($config))->send('recipient@example.net', new RenderedEmailDTO('Fixture', '<p>Fixture body.</p>', 'welcome', 'en'));
-            self::fail('A sender domain that is not a fully qualified domain name was accepted.');
-        } catch (EmailTransportException $failure) {
-            self::assertStringStartsWith('Email Transport Error: ', $failure->getMessage());
-            self::assertStringContainsString('EmailTransportConfigDTO::$hostname', $failure->getMessage());
-            self::assertInstanceOf(InvalidArgumentException::class, $failure->getPrevious());
-        }
-
-        // Clients are served in connection order: the probe is first only if the failed send never connected.
-        $sink->connectAsProbe();
-        self::assertSame(SmtpCaptureSink::PROBE_NAME, $sink->capture()['greeting']);
-    }
-
-    #[DataProvider('addressLiteralSenders')]
-    public function testAnExplicitHostnameRescuesASenderDomainThatIsNotAName(string $from): void
-    {
-        $sent = $this->send($from, 'mail.example.net');
-
-        self::assertSame('mail.example.net', $sent['messageIdDomain']);
         self::assertSame('mail.example.net', $sent['greeting']);
+        self::assertSame('mail.example.net', $sent['messageIdDomain']);
     }
 
-    public function testAnInvalidSenderAddressStillFailsInPhpMailerAsBefore(): void
+    public function testTheHostnameNeedNotBeTheSenderDomain(): void
     {
-        $sink = $this->sink();
-        $config = new EmailTransportConfigDTO('127.0.0.1', $sink->port(), 'fixture-user', 'fixture-password', 'not-an-address', 'Fixture Sender', null, 10);
+        $sent = $this->send('sender@example.com', 'example.org');
 
-        try {
-            (new SmtpEmailTransport($config))->send('recipient@example.net', new RenderedEmailDTO('Fixture', '<p>Fixture body.</p>', 'welcome', 'en'));
-            self::fail('An invalid sender address was accepted.');
-        } catch (EmailTransportException $failure) {
-            // The failure comes from PHPMailer's own address check, before any hostname is derived: unchanged.
-            self::assertStringStartsWith('PHPMailer Error: ', $failure->getMessage());
+        self::assertSame('example.org', $sent['messageIdDomain']);
+        self::assertSame('example.org', $sent['greeting']);
+        self::assertSame('Fixture Sender <sender@example.com>', $this->sink()->header('From'));
+    }
+
+    public function testAnInternationalizedHostnameIsUsedInItsAsciiForm(): void
+    {
+        if (!function_exists('idn_to_ascii')) {
+            self::markTestSkipped('ext-intl converts the name; the rejection without it has its own test.');
         }
+
+        $sent = $this->send('sender@example.com', 'bücher.example');
+
+        self::assertSame('xn--bcher-kva.example', $sent['messageIdDomain']);
+        self::assertSame('xn--bcher-kva.example', $sent['greeting']);
+    }
+
+    /** What PHPMailer itself resolves in this process, the value the transport must leave in place by default. */
+    private static function phpMailersOwnName(): string
+    {
+        return (new class () extends PHPMailer {
+            public function ownName(): string
+            {
+                return $this->serverHostname();
+            }
+        })->ownName();
     }
 
     private function sink(bool $rejectEhlo = false): SmtpCaptureSink

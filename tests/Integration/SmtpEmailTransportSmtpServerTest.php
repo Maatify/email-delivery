@@ -62,18 +62,31 @@ final class SmtpEmailTransportSmtpServerTest extends TestCase
         $installed = InstalledVersions::getPrettyVersion('phpmailer/phpmailer');
         self::assertIsString($installed);
         self::assertSame(['PHPMailer ' . ltrim($installed, 'v') . ' (https://github.com/PHPMailer/PHPMailer)'], $headers['X-Mailer'] ?? null);
+    }
 
-        // The Message-ID is built on the sender's domain, not on the machine that sent it (issue #26). This server
-        // writes the name the client gave in EHLO into the Received header it adds, so that shows the EHLO name too.
+    public function testAnExplicitHostnameNamesTheMessageIdAndTheEhloAtARealServer(): void
+    {
+        (new SmtpEmailTransport($this->config(self::port(), hostname: 'mail.example.test')))->send(
+            'recipient@example.test',
+            new RenderedEmailDTO('Fixture hostname', '<p>Fixture body.</p>', 'welcome', 'en'),
+        );
+
+        $summary = $this->onlyMessage();
+        $headers = $this->api('GET', '/api/v1/message/' . $summary['ID'] . '/headers');
+        // The Message-ID is built on the configured hostname and not on the machine that sent it (issue #26). This
+        // server writes the name the client gave in EHLO into the Received header it adds, so that shows the EHLO name.
         $messageId = $headers['Message-Id'] ?? null;
         self::assertIsArray($messageId);
         self::assertCount(1, $messageId);
         self::assertIsString($messageId[0]);
-        self::assertMatchesRegularExpression('/^<[A-Za-z0-9]{20,}@example\.test>$/', $messageId[0]);
+        self::assertMatchesRegularExpression('/^<[A-Za-z0-9]{20,}@mail\.example\.test>$/', $messageId[0]);
         $received = $headers['Received'] ?? null;
         self::assertIsArray($received);
         self::assertIsString($received[0] ?? null);
-        self::assertStringStartsWith('from example.test ', $received[0]);
+        self::assertStringStartsWith('from mail.example.test ', $received[0]);
+        // The sender is not renamed: the From header and the envelope sender stay the configured address.
+        self::assertSame(['Fixture Sender <sender@example.test>'], $headers['From'] ?? null);
+        self::assertSame('sender@example.test', $this->api('GET', '/api/v1/message/' . $summary['ID'])['ReturnPath'] ?? null);
     }
 
     public function testAnUnreachableServerIsATransportFailure(): void
@@ -97,12 +110,12 @@ final class SmtpEmailTransportSmtpServerTest extends TestCase
         return (int) getenv('EMAIL_DELIVERY_SMTP_PORT');
     }
 
-    private function config(int $port, int $timeoutSeconds = 5): EmailTransportConfigDTO
+    private function config(int $port, int $timeoutSeconds = 5, ?string $hostname = null): EmailTransportConfigDTO
     {
         $host = getenv('EMAIL_DELIVERY_SMTP_HOST');
         self::assertIsString($host);
         // No TLS on the isolated test server; it accepts any credentials.
-        return new EmailTransportConfigDTO($port === self::port() ? $host : '127.0.0.1', $port, 'fixture-user', 'fixture-password', 'sender@example.test', 'Fixture Sender', null, $timeoutSeconds);
+        return new EmailTransportConfigDTO($port === self::port() ? $host : '127.0.0.1', $port, 'fixture-user', 'fixture-password', 'sender@example.test', 'Fixture Sender', null, $timeoutSeconds, hostname: $hostname);
     }
 
     /** @return array{ID: string, Subject: string, From: mixed, To: mixed, ReplyTo: mixed} */

@@ -7,10 +7,9 @@ namespace Maatify\EmailDelivery\Transport\Internal;
 use InvalidArgumentException;
 
 /**
- * @internal The name this client gives itself to the world: the domain of the generated Message-ID and the name in
- * EHLO/HELO (ADR-013). One rule serves an explicit setting and the domain derived from the From address, so both
- * are an ASCII fully qualified domain name in lower case. PHPMailer silently replaces a name it does not accept
- * with `localhost.localdomain`, and falls back to the machine name when none is set; this class never lets either happen.
+ * @internal The rule for an explicit hostname, the name this client gives itself: the domain of the generated
+ * Message-ID and the name in EHLO/HELO (ADR-013). An ASCII fully qualified domain name in lower case. PHPMailer
+ * silently replaces a name it does not accept with `localhost.localdomain`; a rejected value fails loudly here instead.
  */
 final class TransportHostname
 {
@@ -44,25 +43,6 @@ final class TransportHostname
         }
 
         return $name;
-    }
-
-    /**
-     * The domain of an address, the part after its last `@`, as a transport name.
-     *
-     * @throws InvalidArgumentException when the address has no usable domain
-     */
-    public static function fromAddress(string $address): string
-    {
-        $at = strrpos($address, '@');
-        if ($at === false) {
-            throw new InvalidArgumentException('The From address has no domain to name this client by. Set EmailTransportConfigDTO::$hostname.');
-        }
-
-        try {
-            return self::normalize(substr($address, $at + 1), 'The domain of the From address');
-        } catch (InvalidArgumentException $failure) {
-            throw new InvalidArgumentException($failure->getMessage() . ' Set EmailTransportConfigDTO::$hostname to name this client explicitly.', 0, $failure);
-        }
     }
 
     private static function toAscii(string $name, string $subject): string

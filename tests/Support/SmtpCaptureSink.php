@@ -14,8 +14,6 @@ use RuntimeException;
  */
 final class SmtpCaptureSink
 {
-    public const PROBE_NAME = 'probe.example.test';
-
     private const HANG_GUARD_SECONDS = 30;
 
     /** @var resource */
@@ -71,24 +69,6 @@ final class SmtpCaptureSink
         }
         /** @var array{greeting: ?string, greetingVerb: ?string, mailFrom: ?string, rcptTo: list<string>, data: ?string, ehloRejected: bool} $decoded */
         return $decoded;
-    }
-
-    /**
-     * Connects as a client of its own and ends the session. The sink serves clients in the order they connected,
-     * so afterwards `capture()['greeting']` is {@see self::PROBE_NAME} exactly when no one connected before the
-     * probe. This is how a test proves that a failing send never opened a connection, without waiting for anything.
-     */
-    public function connectAsProbe(): void
-    {
-        $socket = stream_socket_client('tcp://127.0.0.1:' . $this->port(), $errorCode, $errorMessage, self::HANG_GUARD_SECONDS);
-        if ($socket === false) {
-            throw new RuntimeException("The probe could not connect: $errorMessage ($errorCode)");
-        }
-        stream_set_timeout($socket, self::HANG_GUARD_SECONDS);
-        fwrite($socket, 'EHLO ' . self::PROBE_NAME . "\r\nQUIT\r\n");
-        // Read until the sink closes the connection, which it does once the session ended and the capture is written.
-        stream_get_contents($socket);
-        fclose($socket);
     }
 
     /** The value of one header of the captured message, or null. Only the first occurrence is read. */

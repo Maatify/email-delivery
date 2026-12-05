@@ -82,11 +82,12 @@ transport call. `SmtpEmailTransport` configures PHPMailer from `EmailTransportCo
 HTML subject/body with optional Reply-To. `encryption='tls'` enables STARTTLS, `'ssl'` enables SMTPS;
 null/other values disable AutoTLS. The DTO does not validate a provider's TLS policy or enforce
 mandatory encryption. The constructor does not send. Transport errors use `EmailTransportException`;
-success is not proof of mailbox delivery. Unreleased ([ADR-013](../ADR-013-Transport-Host-Identity.md), awaiting the
-owner's acceptance): the transport names itself by `EmailTransportConfigDTO::$hostname`, else by the domain of
-`fromAddress`, in the generated `Message-ID` and in `EHLO`/`HELO`, and never by the machine's own name; an explicit
-value that is not an ASCII fully qualified domain name throws `InvalidArgumentException` at construction, and a
-From domain that is not one fails `send()` with `EmailTransportException`. See [SMTP configuration](../how-to/configure-smtp.md).
+success is not proof of mailbox delivery. By default PHPMailer's own naming applies, so the machine's own name (or
+`SERVER_NAME`) can appear in the generated `Message-ID` and in `EHLO`/`HELO`. Unreleased
+([ADR-013](../ADR-013-Transport-Host-Identity.md), awaiting the owner's acceptance): the optional
+`EmailTransportConfigDTO::$hostname` replaces it in both places, for example with the sender's domain, and is recommended;
+an explicit value that is not an ASCII fully qualified domain name throws `InvalidArgumentException` at construction.
+Left null, nothing changes. See [SMTP configuration](../how-to/configure-smtp.md).
 
 ## Worker
 

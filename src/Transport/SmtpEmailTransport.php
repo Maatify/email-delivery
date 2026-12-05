@@ -7,7 +7,6 @@ namespace Maatify\EmailDelivery\Transport;
 use Maatify\EmailDelivery\Config\EmailTransportConfigDTO;
 use Maatify\EmailDelivery\DTO\RenderedEmailDTO;
 use Maatify\EmailDelivery\Exception\EmailTransportException;
-use Maatify\EmailDelivery\Transport\Internal\TransportHostname;
 use PHPMailer\PHPMailer\Exception as PHPMailerException;
 use PHPMailer\PHPMailer\PHPMailer;
 use Throwable;
@@ -51,10 +50,12 @@ class SmtpEmailTransport implements EmailTransportInterface
             // Recipients
             $mail->setFrom($this->config->fromAddress, $this->config->fromName);
 
-            // PHPMailer names this client from SERVER_NAME or the machine's own name unless told otherwise, and
-            // uses that name as the Message-ID domain and as the EHLO/HELO name. Never let it: name it by the
-            // configured hostname, else by the domain of the From address (ADR-013).
-            $mail->Hostname = $this->config->hostname ?? TransportHostname::fromAddress($mail->From);
+            // PHPMailer names this client from SERVER_NAME or, in a worker, the machine's own name, and uses that
+            // name as the Message-ID domain and as the EHLO/HELO name. Left alone, that stays exactly as it was.
+            // An explicit hostname replaces it for both (ADR-013).
+            if ($this->config->hostname !== null) {
+                $mail->Hostname = $this->config->hostname;
+            }
 
             $mail->addAddress($recipientEmail);
 

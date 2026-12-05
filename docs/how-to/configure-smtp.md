@@ -42,10 +42,10 @@ The transport supplies HTML only, with optional Reply-To. SMTP return is not pro
 
 ## Name the sending host (Message-ID and EHLO) — Unreleased
 
-By default the transport names itself by the domain of `fromAddress`, in the generated `Message-ID` header and in
-`EHLO`/`HELO`. It never uses `SERVER_NAME` or the machine's own name, so an internal host name is not sent to
-recipients. Set the optional `hostname` only when the name should differ from the From domain, for example a sending
-subdomain, or to keep a name you used before:
+By default PHPMailer names the sending client from `SERVER_NAME` or, in a worker with no web request, from the machine's
+own name, and the transport leaves that as it is. **That name appears in the `Message-ID` header of every message and in
+`EHLO`**, so an internal host name can reach every recipient. Set the optional `hostname` to name the client yourself,
+for example the sender's domain or a sending subdomain; nothing changes for a caller that does not set it:
 
 ```php
 use Maatify\EmailDelivery\Config\EmailTransportConfigDTO;
@@ -58,10 +58,11 @@ $config = new EmailTransportConfigDTO(
     fromAddress: 'no-reply@example.com',
     fromName: 'Example',
     encryption: 'tls',
-    hostname: 'mail.example.com',
+    hostname: 'example.com',
 );
 ```
 
 The value must be an ASCII fully qualified domain name of at least two labels, without whitespace or a trailing dot;
-anything else throws `InvalidArgumentException` when the DTO is built. It is stored in lower case. See
+anything else throws `InvalidArgumentException` when the DTO is built. It is stored in lower case, and the application
+supplies it, for example from its sender address or a configuration key of its own. See
 [host identity](../book/transport.md#host-identity) and [ADR-013](../ADR-013-Transport-Host-Identity.md).

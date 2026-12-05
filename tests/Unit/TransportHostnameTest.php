@@ -139,44 +139,6 @@ final class TransportHostnameTest extends TestCase
         self::assertStringContainsString('ext-intl is not loaded', $lines[2] ?? '');
     }
 
-    /** @return iterable<string, array{string, string}> */
-    public static function addressDomains(): iterable
-    {
-        yield 'plain' => ['sender@example.com', 'example.com'];
-        yield 'upper case' => ['Sender@EXAMPLE.com', 'example.com'];
-        yield 'last at-sign decides' => ['"quoted@local"@example.com', 'example.com'];
-        yield 'subdomain' => ['no-reply@mail.example.org', 'mail.example.org'];
-    }
-
-    #[DataProvider('addressDomains')]
-    public function testTheDomainOfAnAddressIsTheNameAfterItsLastAtSign(string $address, string $expected): void
-    {
-        self::assertSame($expected, TransportHostname::fromAddress($address));
-    }
-
-    /** @return iterable<string, array{string}> */
-    public static function addressesWithoutAUsableDomain(): iterable
-    {
-        yield 'no at-sign' => ['sender'];
-        yield 'no at-sign, dotted like a domain' => ['sender.example.com'];
-        yield 'empty domain' => ['sender@'];
-        yield 'single-label domain' => ['sender@localhost'];
-        yield 'trailing dot' => ['sender@example.com.'];
-        yield 'IPv4 literal' => ['sender@[192.0.2.1]'];
-        yield 'IPv6 literal' => ['sender@[IPv6:2001:db8::1]'];
-    }
-
-    #[DataProvider('addressesWithoutAUsableDomain')]
-    public function testAnAddressWithoutAUsableDomainIsRejectedWithAPointerToTheSetting(string $address): void
-    {
-        try {
-            TransportHostname::fromAddress($address);
-            self::fail('An address without a usable domain was accepted.');
-        } catch (InvalidArgumentException $failure) {
-            self::assertStringContainsString('EmailTransportConfigDTO::$hostname', $failure->getMessage());
-        }
-    }
-
     /** Three labels of 63 characters and a last one of the given length: 253 characters in all with 61, 254 with 62. */
     private static function nameWithLastLabel(int $lastLabelLength): string
     {
