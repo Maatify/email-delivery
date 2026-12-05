@@ -89,7 +89,9 @@ success is not proof of mailbox delivery. By default PHPMailer's own naming appl
 ([ADR-014](../ADR-014-Transport-Host-Identity.md), awaiting the owner's acceptance): the optional
 `EmailTransportConfigDTO::$hostname` replaces it in both places, for example with the sender's domain, and is recommended;
 an explicit value that is not an ASCII fully qualified domain name throws `InvalidArgumentException` at construction.
-Left null, nothing changes. See [SMTP configuration](../how-to/configure-smtp.md).
+Left null, `send()` gains no validation and PHPMailer's own naming applies. With an explicit value `send()` adds no check either,
+but a relay may refuse the connection or the message because of the name, and the `EHLO` name is a separate SPF identity
+(RFC 7208 section 2.3) that the library neither checks nor publishes. See [SMTP configuration](../how-to/configure-smtp.md).
 
 ## Worker
 

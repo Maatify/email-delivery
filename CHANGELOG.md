@@ -41,7 +41,10 @@ see [release preparation](docs/release-preparation.md) for qualification and pub
   ASCII fully qualified domain name of at least two labels and is stored in lower case; a Unicode name is converted when
   `ext-intl` is loaded and rejected otherwise; anything else, including a single label, an IP address or literal, a trailing dot
   and whitespace (not trimmed), throws `InvalidArgumentException` at construction. No change to `EmailTransportInterface`, the
-  `SmtpEmailTransport` constructor or `send()`, and no new failure at `send()`. See
+  `SmtpEmailTransport` constructor or `send()`. Left null, `send()` gains no validation and no new failure. With an explicit
+  value `send()` adds no check either, but the server then sees a different `EHLO`/`HELO` identity and may refuse the connection
+  or the message because of it, and that name is also an identity a receiver can check by SPF ([RFC 7208 section 2.3](https://www.rfc-editor.org/rfc/rfc7208.html#section-2.3));
+  the library does not evaluate or publish SPF, DKIM or DMARC. See
   [host identity](docs/book/transport.md#host-identity) and [ADR-014](docs/ADR-014-Transport-Host-Identity.md), proposed
   and awaiting the owner's acceptance.
 

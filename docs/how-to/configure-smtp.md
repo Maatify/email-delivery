@@ -64,5 +64,9 @@ $config = new EmailTransportConfigDTO(
 
 The value must be an ASCII fully qualified domain name of at least two labels, without whitespace or a trailing dot;
 anything else throws `InvalidArgumentException` when the DTO is built. It is stored in lower case, and the application
-supplies it, for example from its sender address or a configuration key of its own. See
+supplies it, for example from its sender address or a configuration key of its own. `send()` adds no validation, but your relay
+sees the name in `EHLO` and may refuse the connection or the message because of it (an allow-list of names, a check that the
+name resolves), and the name is also an identity a receiver may check by SPF ([RFC 7208 section 2.3](https://www.rfc-editor.org/rfc/rfc7208.html#section-2.3) recommends it). Check
+both with your relay and in DNS before you enable it in production; the library does not evaluate or publish SPF, DKIM or DMARC.
+See
 [host identity](../book/transport.md#host-identity) and [ADR-014](../ADR-014-Transport-Host-Identity.md).

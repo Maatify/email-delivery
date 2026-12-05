@@ -23,9 +23,9 @@ line, where there is no `SERVER_NAME`, so the machine's own name is chosen. That
 
 Both were reproduced against the published code with the real transport and a local SMTP server that records what it
 receives: on the command line both followed the machine's own name; in a web request both followed `SERVER_NAME`;
-and the `HELO` fallback carried the same name. Sender authentication (SPF, DKIM, DMARC) is unaffected: the problem is
-that an internal host name can be disclosed to every recipient and that the `Message-ID` domain need not match the
-`From` domain. The reproduction ran on PHPMailer 7.4.1, the floor the package now requires ([ADR-013](ADR-013-PHPMailer-Security-Floor.md)). Before this
+and the `HELO` fallback carried the same name. The envelope sender and the `From` header were correct and are not part of
+this decision. The problem is that an internal host name can be disclosed to every recipient and that the `Message-ID`
+domain need not match the `From` domain. The reproduction ran on PHPMailer 7.4.1, the floor the package now requires ([ADR-013](ADR-013-PHPMailer-Security-Floor.md)). Before this
 decision the transport had no setting that stops it.
 
 ## Decision
@@ -35,7 +35,7 @@ decision the transport had no setting that stops it.
    name. It is named `hostname`, as PHPMailer's property is, and not `messageIdDomain`, because it also drives `EHLO`.
 2. **Opt-in: when it is `null`, nothing changes.** The transport does not touch PHPMailer's `Hostname`, so the
    `Message-ID` domain and the `EHLO`/`HELO` name come from PHPMailer's own resolution, exactly as before: no derivation from
-   `fromAddress`, no new failure at `send()`. The documentation says plainly that by default the machine's own name can
+   `fromAddress`, no new validation and no new failure in `send()`. The documentation says plainly that by default the machine's own name can
    appear in both places, and recommends setting `hostname`, for example to the sender's domain.
 3. **When it is set,** the transport sets PHPMailer's `Hostname` to it, a public property of PHPMailer that
    `serverHostname()` reads before anything else. PHPMailer keeps generating the unique part of the `Message-ID`.
@@ -49,7 +49,10 @@ decision the transport had no setting that stops it.
    The rule is strict because PHPMailer silently replaces a name it does not accept with `localhost.localdomain`,
    and a configuration error should be loud.
 5. **The value is validated when the DTO is constructed** and throws `InvalidArgumentException`. Whitespace is
-   rejected, not trimmed. The message names the setting and never echoes the value. `send()` gains no new failure.
+   rejected, not trimmed. The message names the setting and never echoes the value. `send()` adds no validation of its own:
+   with `hostname` left `null` nothing new happens there at all, and with an explicit value `send()` only passes on the name
+   that was already validated. A relay may still refuse the connection or the message because of that name, which
+   surfaces as the usual `EmailTransportException` (see the guarantee boundaries below).
 6. **Out of scope:** a separate `EHLO` setting (`ehloName`, defaulting to this value). It would matter only to a relay
    that insists on the sending host's real name while the `Message-ID` must carry another domain. It can be added later as
    one more optional argument without changing this decision.
@@ -58,12 +61,23 @@ decision the transport had no setting that stops it.
 
 - **Additive API, no behavior change by default.** `EmailTransportInterface`, `SmtpEmailTransport::__construct()` and
   `send()` are unchanged. `EmailTransportConfigDTO` gains one trailing optional argument; positional and named callers keep
-  working. A caller that does not set it sends exactly what it sent before. The class that holds the rule is under
-  `Transport/Internal` and is not a consumer API.
+  working. A caller that does not set it keeps PHPMailer's own choice of name: the transport still leaves `Hostname`
+  alone. The tests prove that choice (the `Message-ID` domain and the `EHLO`/`HELO` name equal what PHPMailer resolves
+  itself); they do not compare whole messages, whose unique ids and dates differ on every send. The class that holds the
+  rule is under `Transport/Internal` and is not a consumer API.
 - **Privacy is not on by default.** Until an application sets `hostname`, the machine's own name (or `SERVER_NAME`) can
   still appear in the `Message-ID` of every message and in `EHLO`. An application can pass a value, for example the
   domain of its sender address or a new configuration key of its own. A relay that keeps an allow-list of `EHLO`
   names, or checks that the name resolves, needs a name it accepts before it is set.
+- **Guarantee boundaries.** This decision controls which name PHPMailer is given; it does not make that name acceptable to
+  anyone else. With `hostname` left `null` the choice is PHPMailer's own, unchanged. With an explicit value that value, once
+  validated, names the `Message-ID` domain and the `EHLO`/`HELO` argument. The `EHLO`/`HELO` name is a separate identity
+  that receivers can check: [RFC 7208 section 2.3](https://www.rfc-editor.org/rfc/rfc7208.html#section-2.3) recommends an
+  SPF check of the `HELO` identity, and some relays allow-list the name or check that it resolves. An explicit `hostname`
+  can therefore change the result of such a check, or whether a relay accepts the connection or the message, in either
+  direction. Publishing and checking the records of the chosen name is the operator's job: this library does not
+  evaluate or publish SPF, DKIM or DMARC and does not take that on. The envelope sender and the `From` header are not
+  changed by this setting.
 - **Release impact.** A new public optional setting with no default change is a minor version change under SemVer.
   The owner decides the version and whether it ships together with the dependency fix of issue #25.
 - **Evidence.** `tests/Unit/SmtpEmailTransportIdentityTest.php` sends through the real transport to an in-test SMTP

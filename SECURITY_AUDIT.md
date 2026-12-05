@@ -48,7 +48,9 @@ December 2026; PHPMailer 6.x has no such release. See the [transport book](docs/
 By default PHPMailer names the SMTP client from `SERVER_NAME` or the machine's own name, and the transport leaves that
 unchanged, so that name can appear in the generated `Message-ID` and in `EHLO`. The optional
 `EmailTransportConfigDTO::$hostname` replaces it in both places and is recommended
-(see [ADR-014](docs/ADR-014-Transport-Host-Identity.md)).
+(see [ADR-014](docs/ADR-014-Transport-Host-Identity.md)). It does not make that name acceptable to a relay or a receiver: the
+name is also an identity they may check, which the library neither evaluates nor publishes (see the
+[transport book](docs/book/transport.md#host-identity)).
 
 [Documentation](docs/README.md) · [Encryption](docs/book/encryption.md) · [Transport](docs/book/transport.md)
 

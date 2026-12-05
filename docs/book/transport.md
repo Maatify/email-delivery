@@ -37,10 +37,17 @@ sender's domain:
 `SERVER_NAME` and the machine's own name are not used when `hostname` is set. The value must be an ASCII fully qualified
 domain name of at least two labels; the DTO throws `InvalidArgumentException` at construction for anything else
 (a single label, an IP address or literal, a trailing dot, whitespace, an underscore or other character) without trimming
-it. A Unicode name is converted when `ext-intl` is loaded and rejected when it is not. Setting it changes nothing else:
-the envelope sender and the `From` header stay the configured address, and `send()` has no new failure. A relay that
-allow-lists `EHLO` names, or requires the name to resolve, must accept the name you choose. What an SMTP relay copies
-from `EHLO` into the headers it adds is the relay's own behavior.
+it. A Unicode name is converted when `ext-intl` is loaded and rejected when it is not. Setting it does not change the
+envelope sender or the `From` header, which stay the configured address.
+
+What this does and does not guarantee. With `hostname=null`, `send()` has no new validation and no new failure. With an
+explicit value the check happens once, at construction, and `send()` adds none; but the SMTP server then sees a different
+`EHLO`/`HELO` identity and may refuse the connection or the message because of it (a relay that allow-lists `EHLO` names, or
+requires the name to resolve), which surfaces as the usual `EmailTransportException`. The `EHLO`/`HELO` name is also a
+separate SPF identity: [RFC 7208 section 2.3](https://www.rfc-editor.org/rfc/rfc7208.html#section-2.3) recommends that receivers check it, so an explicit name can change that
+result as well as relay acceptance, in either direction. Publishing and checking the records for the name you choose is
+your job; this library does not evaluate or publish SPF, DKIM or DMARC. What an SMTP relay copies from `EHLO` into the
+headers it adds is the relay's own behavior.
 
 The readonly DTO does not enforce mandatory encryption, validate a provider's TLS policy or prevent
 plaintext configuration. Set `tls`/`ssl` explicitly with the correct endpoint/port. Do not log credentials
