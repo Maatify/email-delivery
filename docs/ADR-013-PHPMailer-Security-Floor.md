@@ -3,8 +3,8 @@
 **Status:** ACCEPTED FOR 1.4.0. The owner accepted this ADR on 2026-12-05, including dropping PHPMailer 6.x for
 consumers (it changes a runtime dependency range). The owner also decided on 2026-12-05 that the release carrying it is
 1.4.0 (a minor release: the dependency contract narrows while the PHP requirement and the public API do not). This
-records those decisions; release authorization is a separate decision that this ADR does not make, and it does not
-authorize a tag, a release or publication.
+records those decisions; release authorization was a separate decision. The decision shipped in
+[v1.4.0](releases/1.4.0-publication.md) on 2026-12-05.
 
 **Date:** 2026-12-05
 

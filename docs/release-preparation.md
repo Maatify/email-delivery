@@ -2,11 +2,11 @@
 
 [Documentation](README.md) · [Package Reference](reference/PACKAGE_REFERENCE.md) · [Target changelog](../CHANGELOG.md#140)
 
-Version 1.4.0 is the Stable 1.x release target prepared in this source. The latest published release **at qualification**
-is [1.3.0](releases/1.3.0-publication.md): its immutable tag and publication record contain the qualified SHA and publication
-evidence. The immutable 1.2.0 artifact and its [publication record](releases/1.2.0-publication.md) remain historical evidence.
-This guide retains the preparation, qualification and verification procedures; it does not authorize a
-tag, GitHub Release, Packagist publication, or production migration.
+Version 1.4.0 is the Stable 1.x release published on 2026-12-05. Its immutable tag and [publication record](releases/1.4.0-publication.md)
+contain the qualified SHA and publication evidence. The immutable 1.3.0 artifact and [publication record](releases/1.3.0-publication.md),
+and the 1.2.0 artifact and [publication record](releases/1.2.0-publication.md), remain historical evidence. This guide retains the
+preparation, qualification and verification procedures; it does not authorize a future tag, GitHub Release, Packagist
+publication, or production migration.
 
 ## Candidate content
 
@@ -82,12 +82,13 @@ alongside it.
 ## Post-publication verification
 
 After an independently authorized release becomes externally available, run the maintained local
-command using its full release-qualified SHA. For 1.4.0, run it with the exact version and the release-qualified SHA of
-that release. For 1.3.0, the exact command was:
+command using its full release-qualified SHA. For 1.4.0, the exact command was:
 
 ```bash
-composer verify:published -- --version=1.3.0 --sha=f72addfaff7da1813e2b1005bf706713512e375b
+composer verify:published -- --version=1.4.0 --sha=72934953316cb64d2494a90a7b7225ad617124ac
 ```
+
+For 1.3.0, it was `composer verify:published -- --version=1.3.0 --sha=f72addfaff7da1813e2b1005bf706713512e375b`.
 
 The equivalent manual workflow is `published-artifact.yml`; its inputs are the exact version and SHA.
 It does not publish. The script creates a fresh external Composer project with controlled environment,
@@ -97,10 +98,11 @@ installed metadata. It rejects source fallback and mismatched source/dist refere
 and compares every installed file against an independent Git export of the qualified SHA. Extra/missing
 files or bytes fail. No source-only delivery exception is selected for this package.
 
-For 1.3.0, Published Artifact Verification **PASS**: Composer observed `dist` mode, source and dist
-references matched the qualified SHA, and 104 installed files matched an independent Git export byte for byte.
-The exact command exited 0 with Composer 2.10.2 and PHP 8.5.13. See the [publication record](releases/1.3.0-publication.md)
-and attached [verification report](https://github.com/Maatify/email-delivery/releases/download/v1.3.0/publication-verification.json).
+For 1.4.0, Published Artifact Verification **PASS**: Composer observed `dist` mode, source and dist
+references matched the qualified SHA, and 110 installed files matched an independent Git export byte for byte.
+The exact command exited 0 with Composer 2.10.2 and PHP 8.5.13. See the [publication record](releases/1.4.0-publication.md)
+and attached [verification report](https://github.com/Maatify/email-delivery/releases/download/v1.4.0/publication-verification.json).
+For 1.3.0 the same check passed with 104 installed files; see its [publication record](releases/1.3.0-publication.md).
 A local archive install or runtime harness does not substitute for this external integrity evidence.
 
 After publication, reconcile the **full live-document state** on a follow-up documentation change. For each release,

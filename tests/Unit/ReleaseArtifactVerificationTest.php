@@ -61,12 +61,10 @@ final class ReleaseArtifactVerificationTest extends TestCase
 
     public function testPublishedTargetAllowsFutureUnreleasedChanges(): void
     {
-        $this->makePublishedFixture();
-        verifyIdentity($this->directory, '1.4.0');
         $file = $this->directory . '/CHANGELOG.md';
         $content = (string) file_get_contents($file);
         self::assertStringContainsString("## [Unreleased]\n", $content);
-        self::assertStringContainsString('## [1.4.0] - 2026-11-23', $content, 'The fixture must be in the published state.');
+        self::assertStringContainsString('## [1.4.0] - 2026-12-05', $content, 'The source must be in the published state.');
         file_put_contents($file, str_replace("## [Unreleased]\n", "## [Unreleased]\n\n### Added\n- Prepare the next release.\n", $content));
         verifyIdentity($this->directory, '1.4.0');
     }
@@ -78,8 +76,7 @@ final class ReleaseArtifactVerificationTest extends TestCase
         yield 'artifact identity' => ['README.md', 'Release artifact target: **1.4.0**', 'Release artifact target: **1.3.0**'];
         yield 'install target' => ['README.md', 'composer require maatify/email-delivery:1.4.0', 'composer require maatify/email-delivery:1.3.0'];
         yield 'changelog allocation' => ['CHANGELOG.md', '## [1.4.0]', '## [Unreleased legacy allocation]'];
-        yield 'unallocated changes' => ['CHANGELOG.md', '## [Unreleased]', "## [Unreleased]\n\n### Added\nAllocated change left behind."];
-        yield 'unpublished compare base' => ['CHANGELOG.md', '[Unreleased]: https://github.com/Maatify/email-delivery/compare/v1.3.0...HEAD', '[Unreleased]: https://github.com/Maatify/email-delivery/compare/v1.4.0...HEAD'];
+        yield 'published compare base' => ['CHANGELOG.md', '[Unreleased]: https://github.com/Maatify/email-delivery/compare/v1.4.0...HEAD', '[Unreleased]: https://github.com/Maatify/email-delivery/compare/v1.3.0...HEAD'];
         yield 'false release link' => ['CHANGELOG.md', '## [1.4.0]', "## [1.4.0]\n\nhttps://github.com/Maatify/email-delivery/releases/tag/v1.4.0"];
         yield 'security identity' => ['SECURITY.md', '**1.4.0**', '**1.3.0**'];
         yield 'target metadata' => ['release-target.json', '"target": "1.4.0"', '"target": "1.3.0"'];
@@ -275,6 +272,51 @@ final class ReleaseArtifactVerificationTest extends TestCase
         file_put_contents($this->directory . '/' . $path, str_replace($before, $after, $content));
         $this->expectException(RuntimeException::class);
         verifyIdentity($this->directory, '1.4.0');
+    }
+
+    public function testUnpublishedCandidateStateStillPassesAsPositiveControl(): void
+    {
+        $this->makeCandidateFixture();
+        verifyIdentity($this->directory, '1.4.0');
+        $this->addToAssertionCount(1);
+    }
+
+    /** @return iterable<string, array{string, string, string}> */
+    public static function candidateStateViolations(): iterable
+    {
+        yield 'unallocated changes' => ['CHANGELOG.md', '## [Unreleased]', "## [Unreleased]\n\n### Added\nAllocated change left behind."];
+        yield 'unpublished compare base' => ['CHANGELOG.md', '[Unreleased]: https://github.com/Maatify/email-delivery/compare/v1.3.0...HEAD', '[Unreleased]: https://github.com/Maatify/email-delivery/compare/v1.4.0...HEAD'];
+        yield 'false release link' => ['CHANGELOG.md', '## [1.4.0]', "## [1.4.0]\n\nhttps://github.com/Maatify/email-delivery/releases/tag/v1.4.0"];
+    }
+
+    #[DataProvider('candidateStateViolations')]
+    public function testUnpublishedCandidateStateRejectsUnallocatedChangesAndFalseLinks(string $path, string $before, string $after): void
+    {
+        $this->makeCandidateFixture();
+        $content = (string) file_get_contents($this->directory . '/' . $path);
+        self::assertStringContainsString($before, $content, 'Candidate mutation must hit the real field.');
+        file_put_contents($this->directory . '/' . $path, str_replace($before, $after, $content));
+        $this->expectException(RuntimeException::class);
+        verifyIdentity($this->directory, '1.4.0');
+    }
+
+    /** Turns the live (published) copy into the candidate state it had before publication, to keep that path covered. */
+    private function makeCandidateFixture(): void
+    {
+        $targetPath = $this->directory . '/release-target.json';
+        $target = json_decode((string) file_get_contents($targetPath), true, 512, JSON_THROW_ON_ERROR);
+        self::assertIsArray($target);
+        $target['publication_state_in_this_snapshot'] = 'unpublished';
+        unset($target['published_at'], $target['qualified_sha'], $target['publication_evidence_url']);
+        file_put_contents($targetPath, json_encode($target, JSON_THROW_ON_ERROR | JSON_PRETTY_PRINT));
+
+        $changelogPath = $this->directory . '/CHANGELOG.md';
+        $changelog = (string) file_get_contents($changelogPath);
+        self::assertStringContainsString('## [1.4.0] - 2026-12-05', $changelog, 'The source must be in the published state.');
+        $changelog = str_replace('## [1.4.0] - 2026-12-05', '## [1.4.0]', $changelog);
+        $changelog = str_replace('[Unreleased]: https://github.com/Maatify/email-delivery/compare/v1.4.0...HEAD', '[Unreleased]: https://github.com/Maatify/email-delivery/compare/v1.3.0...HEAD', $changelog);
+        $changelog = str_replace("[1.4.0]: https://github.com/Maatify/email-delivery/releases/tag/v1.4.0\n", '', $changelog);
+        file_put_contents($changelogPath, $changelog);
     }
 
     private function makePublishedFixture(): void

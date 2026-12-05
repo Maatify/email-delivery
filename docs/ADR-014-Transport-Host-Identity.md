@@ -5,7 +5,7 @@
 default stays as it is, which differs on purpose from the default the original
 [issue #26](https://github.com/Maatify/email-delivery/issues/26) suggested. Acceptance is not permission to release.
 The change was merged to `main` in [pull request #27](https://github.com/Maatify/email-delivery/pull/27); release
-authorization is a separate decision that this ADR does not make, and it does not authorize a tag, a release or publication.
+authorization was a separate decision. The decision shipped in [v1.4.0](releases/1.4.0-publication.md) on 2026-12-05.
 
 **Date:** 2026-12-05
 
