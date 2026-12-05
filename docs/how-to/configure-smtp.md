@@ -40,7 +40,7 @@ the DTO does not enforce an encryption policy. Configure it deliberately rather 
 prevents plaintext. Keep credentials and debug output restricted; diagnostics can expose message data.
 The transport supplies HTML only, with optional Reply-To. SMTP return is not proof of mailbox receipt.
 
-## Name the sending host (Message-ID and EHLO) — Unreleased
+## Name the sending host (Message-ID and EHLO) — 1.4.0 release target
 
 By default PHPMailer names the sending client from `SERVER_NAME` or, in a worker with no web request, from the machine's
 own name, and the transport leaves that as it is. **That name appears in the `Message-ID` header of every message and in

@@ -8,7 +8,7 @@ network boundary. It creates PHPMailer in exception mode, configures SMTP authen
 From/recipient, optional Reply-To, literal subject and HTML body, then calls `send()`. The published
 1.2.0 dependency accepts PHPMailer 6.9; the published 1.3.0 release adds PHPMailer 7 support.
 See the [1.3.0 publication record](../releases/1.3.0-publication.md) and [PHPMailer 6.9 and 7](#phpmailer-69-and-7).
-Unreleased `main` requires PHPMailer `^7.4.1`: see [PHPMailer 7.4.1 or later](#phpmailer-741-or-later). Unreleased `main` also
+The 1.4.0 release target requires PHPMailer `^7.4.1`: see [PHPMailer 7.4.1 or later](#phpmailer-741-or-later). It also
 lets you name the sending client with an optional `hostname`, which neither 1.2.0 nor 1.3.0 has: see
 [Host identity](#host-identity).
 
@@ -22,7 +22,7 @@ lets you name the sending client with an optional `hostname`, which neither 1.2.
 
 <a id="host-identity"></a>
 
-## Host identity: Message-ID and EHLO — Unreleased
+## Host identity: Message-ID and EHLO — 1.4.0 release target
 
 PHPMailer names the sending client itself, and uses that name as the domain of the generated `Message-ID` header and as
 the argument of `EHLO` (and of `HELO`, when the server rejects `EHLO`). It picks `SERVER_NAME` and, in a worker (no web
@@ -71,8 +71,8 @@ Version 1.2.0 accepts `phpmailer/phpmailer` `^6.9`. Version 1.3.0 accepts
 not subclass it) and uses only `isSMTP()`, `SMTPDebug`, `Host`, `SMTPAuth`, `Username`, `Password`,
 `SMTPSecure` with `ENCRYPTION_STARTTLS`/`ENCRYPTION_SMTPS`, `SMTPAutoTLS`, `Port`, `Timeout`, `CharSet`,
 `setFrom()`, `addAddress()`, `addReplyTo()`, `isHTML()`, `Subject`, `Body`, `send()` and
-`PHPMailer\PHPMailer\Exception`. Those two releases never set `Hostname`; the unreleased [host identity](#host-identity)
-setting is the only code that does, and only when `hostname` is configured. PHPMailer 7.0.0 is 6.11.1 with a major version, so 7.x carries 6.11's
+`PHPMailer\PHPMailer\Exception`. Those two releases never set `Hostname`; the [host identity](#host-identity) setting of the 1.4.0 release target
+is the only code that does, and only when `hostname` is configured. PHPMailer 7.0.0 is 6.11.1 with a major version, so 7.x carries 6.11's
 changes too. What 7.x changes on the sending path, and why the transport is unaffected:
 
 | PHPMailer change | Effect on this transport |
@@ -91,9 +91,9 @@ and on the latest 7.x, and checks the delivered sender, recipient, Reply-To, UTF
 
 <a id="phpmailer-741-or-later"></a>
 
-## PHPMailer 7.4.1 or later — Unreleased
+## PHPMailer 7.4.1 or later — 1.4.0 release target
 
-Unreleased `main` declares `phpmailer/phpmailer` `^7.4.1` ([ADR-013](../ADR-013-PHPMailer-Security-Floor.md),
+The 1.4.0 release target declares `phpmailer/phpmailer` `^7.4.1` ([ADR-013](../ADR-013-PHPMailer-Security-Floor.md),
 accepted by the owner). PHPMailer 7.4.0 is the first release that fixes eight security advisories affecting every
 earlier release (here: 6.x and 7.0.0–7.3.0), and PHPMailer published no 6.x release with those fixes (6.12.0 is the
 last 6.x release), so a range that keeps 6.x cannot be secure. There are two floors. The security-fix floor is 7.4.0,

@@ -1,11 +1,15 @@
 # Changelog
 
 Changes follow [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) and
-[Semantic Versioning](https://semver.org/spec/v2.0.0.html). Published dates below use the corresponding
-GitHub Release publication date in UTC. The latest release is [1.3.0](docs/releases/1.3.0-publication.md);
-see [release preparation](docs/release-preparation.md) for qualification and publication procedures.
+[Semantic Versioning](https://semver.org/spec/v2.0.0.html). This file's Unreleased section does not
+publish a version. See [release preparation](docs/release-preparation.md).
+Published dates below use the corresponding GitHub Release publication date in UTC.
 
 ## [Unreleased]
+
+<a id="140"></a>
+
+## [1.4.0]
 
 ### Security
 - `phpmailer/phpmailer` is now `^7.4.1` (#25), replacing `^6.9 || ^7.0`. The old range admitted every release
@@ -19,13 +23,16 @@ see [release preparation](docs/release-preparation.md) for qualification and pub
   [ADR-013](docs/ADR-013-PHPMailer-Security-Floor.md) (accepted by the owner).
 
 ### Changed
-- An application that requires PHPMailer 6.x (for example `^6.9`) can no longer install the next release of this
-  package until it moves to PHPMailer `^7.4.1`; see the [upgrade guide](docs/upgrade.md#phpmailer-741-or-later).
+- An application that requires PHPMailer 6.x (for example `^6.9`) can no longer install 1.4.0
+  until it moves to PHPMailer `^7.4.1`; see the [upgrade guide](docs/upgrade.md#phpmailer-741-or-later).
   The PHP requirement (`^8.2`) and the public transport contract (`EmailTransportInterface`, `SmtpEmailTransport`,
   `EmailTransportConfigDTO`) are unchanged.
 - CI runs the suite, including the real-SMTP test, on PHPMailer 7.4.1 (the floor) and on `^7.4.1` (the latest release
   the range allows), instead of 6.9.0 and `^7.0`. It checks that the resolved release satisfies the leg exactly (no
   prefix comparison), then runs `composer audit --locked --no-dev`.
+- The CI and published-artifact workflows call `actions/checkout@v7` and `actions/upload-artifact@v7` (Node.js 24)
+  instead of `@v4` (#29). Triggers, permissions, the PHP matrix, the test commands and artifact handling are
+  unchanged, and the package itself is not affected.
 
 ### Added
 - `tests/Unit/PhpMailerConstraintTest.php`: fails if the declared PHPMailer range admits a release below the accepted

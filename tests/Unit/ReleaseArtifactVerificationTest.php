@@ -53,32 +53,24 @@ final class ReleaseArtifactVerificationTest extends TestCase
 
     public function testPreparedSourceAndCompleteArchivePassAsPositiveControls(): void
     {
-        verifyIdentity($this->directory, '1.3.0');
+        verifyIdentity($this->directory, '1.4.0');
         $required = requiredFiles($this->directory);
         $path = $this->archive();
         self::assertCount(count($required), verifyZip($path, $this->directory, $required));
     }
 
-    public function testPublishedTargetAllowsFutureUnreleasedChanges(): void
-    {
-        $file = $this->directory . '/CHANGELOG.md';
-        $content = (string) file_get_contents($file);
-        self::assertStringContainsString("## [Unreleased]\n", $content);
-        file_put_contents($file, str_replace("## [Unreleased]\n", "## [Unreleased]\n\n### Added\n- Prepare the next release.\n", $content));
-        verifyIdentity($this->directory, '1.3.0');
-    }
-
     /** @return iterable<string, array{string, string, string}> */
     public static function staleIdentity(): iterable
     {
-        yield 'version' => ['VERSION', '1.3.0', '1.2.0'];
-        yield 'artifact identity' => ['README.md', 'Release artifact target: **1.3.0**', 'Release artifact target: **1.2.0**'];
-        yield 'install target' => ['README.md', 'composer require maatify/email-delivery:1.3.0', 'composer require maatify/email-delivery:1.2.0'];
-        yield 'changelog allocation' => ['CHANGELOG.md', '## [1.3.0]', '## [Unreleased legacy allocation]'];
-        yield 'published compare base' => ['CHANGELOG.md', '[Unreleased]: https://github.com/Maatify/email-delivery/compare/v1.3.0...HEAD', '[Unreleased]: https://github.com/Maatify/email-delivery/compare/v1.2.0...HEAD'];
-        yield 'false release link' => ['CHANGELOG.md', '## [1.3.0]', "## [1.3.0]\n\nhttps://github.com/Maatify/email-delivery/releases/tag/v1.3.0"];
-        yield 'security identity' => ['SECURITY.md', '**1.3.0**', '**1.2.0**'];
-        yield 'target metadata' => ['release-target.json', '"target": "1.3.0"', '"target": "1.2.0"'];
+        yield 'version' => ['VERSION', '1.4.0', '1.3.0'];
+        yield 'artifact identity' => ['README.md', 'Release artifact target: **1.4.0**', 'Release artifact target: **1.3.0**'];
+        yield 'install target' => ['README.md', 'composer require maatify/email-delivery:1.4.0', 'composer require maatify/email-delivery:1.3.0'];
+        yield 'changelog allocation' => ['CHANGELOG.md', '## [1.4.0]', '## [Unreleased legacy allocation]'];
+        yield 'unallocated changes' => ['CHANGELOG.md', '## [Unreleased]', "## [Unreleased]\n\n### Added\nAllocated change left behind."];
+        yield 'unpublished compare base' => ['CHANGELOG.md', '[Unreleased]: https://github.com/Maatify/email-delivery/compare/v1.3.0...HEAD', '[Unreleased]: https://github.com/Maatify/email-delivery/compare/v1.4.0...HEAD'];
+        yield 'false release link' => ['CHANGELOG.md', '## [1.4.0]', "## [1.4.0]\n\nhttps://github.com/Maatify/email-delivery/releases/tag/v1.4.0"];
+        yield 'security identity' => ['SECURITY.md', '**1.4.0**', '**1.3.0**'];
+        yield 'target metadata' => ['release-target.json', '"target": "1.4.0"', '"target": "1.3.0"'];
         yield 'qualification state metadata' => ['release-target.json', '"publication_state_at_qualification": "unpublished"', '"publication_state_at_qualification": "published"'];
     }
 
@@ -90,18 +82,18 @@ final class ReleaseArtifactVerificationTest extends TestCase
         self::assertStringContainsString($before, $content, 'Mutation must hit the actual candidate content.');
         file_put_contents($this->directory . '/' . $path, str_replace($before, $after, $content));
         $this->expectException(RuntimeException::class);
-        verifyIdentity($this->directory, '1.3.0');
+        verifyIdentity($this->directory, '1.4.0');
     }
 
     /** @return iterable<string, array{string, string, string}> */
     public static function unqualifiedPublicationClaims(): iterable
     {
         yield 'README latest release' => ['README.md', 'latest externally published version **at qualification**', 'latest externally published version currently'];
-        yield 'security latest release' => ['SECURITY.md', 'At qualification, version **1.2.0** was the latest **published**', 'Version **1.2.0** is the latest **published**'];
-        yield 'release notes status' => ['docs/releases/1.3.0-notes.md', 'at qualification, target 1.3.0 was **unpublished**', 'target 1.3.0 is **unpublished**'];
-        yield 'prepared source claim' => ['examples/README.md', 'target 1.3.0. Worker reconnect', 'follow the prepared 1.3.0 source. Worker reconnect'];
-        yield 'example source publication claim' => ['examples/worker-runner.php', 'This example follows 1.3.0;', 'This example follows the unpublished 1.3.0 candidate;'];
-        yield 'SVG candidate label' => ['docs/assets/architecture-diagram.svg', '1.3.0 reclaims expired processing leases.', '1.3.0 candidate reclaims expired leases.'];
+        yield 'security latest release' => ['SECURITY.md', 'At qualification, version **1.3.0** was the latest **published**', 'Version **1.3.0** is the latest **published**'];
+        yield 'release notes status' => ['docs/releases/1.4.0-notes.md', 'at qualification, target 1.4.0 was **unpublished**', 'target 1.4.0 is **unpublished**'];
+        yield 'prepared source claim' => ['examples/README.md', 'target 1.3.0. Worker reconnect', 'follow the prepared 1.4.0 source. Worker reconnect'];
+        yield 'example source publication claim' => ['examples/worker-runner.php', 'This example follows 1.3.0;', 'This example follows the unpublished 1.4.0 candidate;'];
+        yield 'SVG candidate label' => ['docs/assets/architecture-diagram.svg', '1.3.0 reclaims expired processing leases.', '1.4.0 candidate reclaims expired leases.'];
     }
 
     #[DataProvider('unqualifiedPublicationClaims')]
@@ -112,16 +104,16 @@ final class ReleaseArtifactVerificationTest extends TestCase
         self::assertStringContainsString($before, $content, 'Mutation must hit the actual qualification snapshot.');
         file_put_contents($file, str_replace($before, $after, $content));
         $this->expectException(RuntimeException::class);
-        verifyIdentity($this->directory, '1.3.0');
+        verifyIdentity($this->directory, '1.4.0');
     }
 
     public function testHistoricalAndCurrentPublicationClaimsInOneSentenceCannotShareQualifier(): void
     {
         $file = $this->directory . '/README.md';
         $content = (string) file_get_contents($file);
-        file_put_contents($file, $content . "\nAt qualification, 1.2.0 was latest published, and the current publication state is published.\n");
+        file_put_contents($file, $content . "\nAt qualification, 1.3.0 was latest published, and the current publication state is published.\n");
         $this->expectException(RuntimeException::class);
-        verifyIdentity($this->directory, '1.3.0');
+        verifyIdentity($this->directory, '1.4.0');
     }
 
     /** @return iterable<string, array{string, string|null}> */
@@ -190,18 +182,18 @@ final class ReleaseArtifactVerificationTest extends TestCase
     #[DataProvider('badInstallations')]
     public function testPostPublicationEvidenceRejectsSourceFallbackAndIdentityMismatch(string $field, mixed $value): void
     {
-        $valid = ['name' => 'maatify/email-delivery', 'version' => 'v1.2.0', 'installation-source' => 'dist',
+        $valid = ['name' => 'maatify/email-delivery', 'version' => 'v1.3.0', 'installation-source' => 'dist',
             'dist' => ['type' => 'zip', 'url' => 'https://example.invalid/fixture', 'reference' => str_repeat('a', 40)],
             'source' => ['reference' => str_repeat('a', 40)]];
-        self::assertSame($valid, verifyInstalledMetadata(['packages' => [$valid]], '1.2.0', str_repeat('a', 40)));
+        self::assertSame($valid, verifyInstalledMetadata(['packages' => [$valid]], '1.3.0', str_repeat('a', 40)));
         $valid[$field] = $value;
         $this->expectException(RuntimeException::class);
-        verifyInstalledMetadata(['packages' => [$valid]], '1.2.0', str_repeat('a', 40));
+        verifyInstalledMetadata(['packages' => [$valid]], '1.3.0', str_repeat('a', 40));
     }
 
     public function testActualPreparedCandidateIdentityIsValid(): void
     {
-        verifyIdentity(dirname(__DIR__, 2), '1.3.0');
+        verifyIdentity(dirname(__DIR__, 2), '1.4.0');
         $this->addToAssertionCount(1);
     }
 
@@ -209,7 +201,7 @@ final class ReleaseArtifactVerificationTest extends TestCase
     public static function invalidFrozenEvidence(): iterable
     {
         yield 'later live SHA' => ['candidate_sha', str_repeat('b', 40)];
-        yield 'wrong version' => ['target', '1.3.1'];
+        yield 'wrong version' => ['target', '1.4.1'];
         yield 'rehearsal' => ['mode', 'dirty-worktree-rehearsal'];
         yield 'missing archive check' => ['git_archive_verified', false];
         yield 'failed production autoload' => ['archive_production_autoload', 'FAIL'];
@@ -218,12 +210,12 @@ final class ReleaseArtifactVerificationTest extends TestCase
     #[DataProvider('invalidFrozenEvidence')]
     public function testLiveReconciliationCannotReplaceQualifiedReleaseEvidence(string $field, mixed $value): void
     {
-        $report = ['target' => '1.3.0', 'candidate_sha' => str_repeat('a', 40), 'outcome' => 'PASS',
+        $report = ['target' => '1.4.0', 'candidate_sha' => str_repeat('a', 40), 'outcome' => 'PASS',
             'mode' => 'committed-candidate', 'git_archive_verified' => true, 'archive_production_autoload' => 'PASS'];
-        verifyFrozenReport($report, '1.3.0', str_repeat('a', 40));
+        verifyFrozenReport($report, '1.4.0', str_repeat('a', 40));
         $report[$field] = $value;
         $this->expectException(RuntimeException::class);
-        verifyFrozenReport($report, '1.3.0', str_repeat('a', 40));
+        verifyFrozenReport($report, '1.4.0', str_repeat('a', 40));
     }
 
     /** @return iterable<string, array{string, string, string}> */
@@ -231,14 +223,14 @@ final class ReleaseArtifactVerificationTest extends TestCase
     {
         yield 'unknown state' => ['release-target.json', '"publication_state_in_this_snapshot": "published"', '"publication_state_in_this_snapshot": "unknown"'];
         yield 'invalid actual date' => ['release-target.json', '2026-11-23T20:09:38Z', '2026-02-31T20:09:38Z'];
-        yield 'stale live date' => ['CHANGELOG.md', '## [1.3.0] - 2026-11-23', '## [1.3.0] - 2026-11-22'];
-        yield 'missing release link' => ['CHANGELOG.md', '[1.3.0]: https://github.com/Maatify/email-delivery/releases/tag/v1.3.0', '[1.3.0]: https://example.invalid'];
-        yield 'stale published compare base' => ['CHANGELOG.md', '[Unreleased]: https://github.com/Maatify/email-delivery/compare/v1.3.0...HEAD', '[Unreleased]: https://github.com/Maatify/email-delivery/compare/v1.2.0...HEAD'];
-        yield 'stale latest published README baseline' => ['README.md', '1.3.0 became the latest published release', '1.2.0 became the latest published release'];
+        yield 'stale live date' => ['CHANGELOG.md', '## [1.4.0] - 2026-11-23', '## [1.4.0] - 2026-11-22'];
+        yield 'missing release link' => ['CHANGELOG.md', '[1.4.0]: https://github.com/Maatify/email-delivery/releases/tag/v1.4.0', '[1.4.0]: https://example.invalid'];
+        yield 'stale published compare base' => ['CHANGELOG.md', '[Unreleased]: https://github.com/Maatify/email-delivery/compare/v1.4.0...HEAD', '[Unreleased]: https://github.com/Maatify/email-delivery/compare/v1.3.0...HEAD'];
+        yield 'stale latest published README baseline' => ['README.md', '1.4.0 became the latest published release', '1.3.0 became the latest published release'];
         yield 'stale README publication date' => ['README.md', 'published 2026-11-23 UTC).', 'published 2026-11-06 UTC).'];
-        yield 'stale latest published security baseline' => ['SECURITY.md', 'latest published version within the supported 1.x line is **1.3.0**.', 'latest published version within the supported 1.x line is **1.2.0**.'];
+        yield 'stale latest published security baseline' => ['SECURITY.md', 'latest published version within the supported 1.x line is **1.4.0**.', 'latest published version within the supported 1.x line is **1.3.0**.'];
         yield 'missing publication evidence' => ['release-target.json', 'publication-verification.json', 'missing-evidence.json'];
-        yield 'missing live README publication update' => ['README.md', '1.3.0 became the latest published release', '1.2.0 became the latest published release'];
+        yield 'missing live README publication update' => ['README.md', '1.4.0 became the latest published release', '1.3.0 became the latest published release'];
     }
 
     #[DataProvider('invalidPublishedIdentity')]
@@ -250,12 +242,12 @@ final class ReleaseArtifactVerificationTest extends TestCase
             }
         }
         $this->makePublishedFixture();
-        verifyIdentity($this->directory, '1.3.0');
+        verifyIdentity($this->directory, '1.4.0');
         $content = (string) file_get_contents($this->directory . '/' . $path);
         self::assertStringContainsString($before, $content, 'Published mutation must hit the real field.');
         file_put_contents($this->directory . '/' . $path, str_replace($before, $after, $content));
         $this->expectException(RuntimeException::class);
-        verifyIdentity($this->directory, '1.3.0');
+        verifyIdentity($this->directory, '1.4.0');
     }
 
     private function makePublishedFixture(): void
@@ -266,24 +258,24 @@ final class ReleaseArtifactVerificationTest extends TestCase
         $target['publication_state_in_this_snapshot'] = 'published';
         $target['published_at'] = '2026-11-23T20:09:38Z';
         $target['qualified_sha'] = str_repeat('a', 40);
-        $target['publication_evidence_url'] = 'https://github.com/Maatify/email-delivery/releases/download/v1.3.0/publication-verification.json';
+        $target['publication_evidence_url'] = 'https://github.com/Maatify/email-delivery/releases/download/v1.4.0/publication-verification.json';
         file_put_contents($targetPath, json_encode($target, JSON_THROW_ON_ERROR | JSON_PRETTY_PRINT));
 
         $readmePath = $this->directory . '/README.md';
         $readme = (string) file_get_contents($readmePath);
-        $readme .= "\nAt publication update on 2026-11-23, 1.3.0 became the latest published release (published 2026-11-23 UTC).\n";
+        $readme .= "\nAt publication update on 2026-11-23, 1.4.0 became the latest published release (published 2026-11-23 UTC).\n";
         file_put_contents($readmePath, $readme);
 
         $changelogPath = $this->directory . '/CHANGELOG.md';
         $changelog = (string) file_get_contents($changelogPath);
-        $changelog = str_replace('## [1.3.0]', '## [1.3.0] - 2026-11-23', $changelog);
-        $changelog = str_replace('[Unreleased]: https://github.com/Maatify/email-delivery/compare/v1.2.0...HEAD', '[Unreleased]: https://github.com/Maatify/email-delivery/compare/v1.3.0...HEAD', $changelog);
-        $changelog .= "\n[1.3.0]: https://github.com/Maatify/email-delivery/releases/tag/v1.3.0\n";
+        $changelog = str_replace('## [1.4.0]', '## [1.4.0] - 2026-11-23', $changelog);
+        $changelog = str_replace('[Unreleased]: https://github.com/Maatify/email-delivery/compare/v1.3.0...HEAD', '[Unreleased]: https://github.com/Maatify/email-delivery/compare/v1.4.0...HEAD', $changelog);
+        $changelog .= "\n[1.4.0]: https://github.com/Maatify/email-delivery/releases/tag/v1.4.0\n";
         file_put_contents($changelogPath, $changelog);
 
         $securityPath = $this->directory . '/SECURITY.md';
         $security = (string) file_get_contents($securityPath);
-        $security .= "\nAt publication update on 2026-11-23, the latest published version within the supported 1.x line is **1.3.0**.\n";
+        $security .= "\nAt publication update on 2026-11-23, the latest published version within the supported 1.x line is **1.4.0**.\n";
         file_put_contents($securityPath, $security);
     }
 

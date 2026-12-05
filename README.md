@@ -21,13 +21,11 @@ transport through PHPMailer. Applications enqueue work; a separately run worker 
 
 ---
 
-At publication update on 2026-11-23, 1.3.0 became the latest published release (published 2026-11-23 UTC).
-Its release-qualified source is `f72addfaff7da1813e2b1005bf706713512e375b`; see the [publication record](docs/releases/1.3.0-publication.md)
-for CI, release-artifact and external Composer verification evidence.
-
-Release artifact target: **1.3.0**. Publication state **at qualification**: **unpublished**.
-The latest externally published version **at qualification** is [1.2.0](https://github.com/Maatify/email-delivery/releases/tag/v1.2.0),
-published on 2026-11-06 UTC and verified as an exact Composer dist installation. These facts preserve the historical qualification snapshot.
+Release artifact target: **1.4.0**. Publication state **at qualification**: **unpublished**.
+The latest externally published version **at qualification** is [1.3.0](https://github.com/Maatify/email-delivery/releases/tag/v1.3.0),
+published on 2026-11-23 UTC and verified as an exact Composer dist installation (see its
+[publication record](docs/releases/1.3.0-publication.md)). These publication facts are a qualification snapshot;
+they do not assert the package's availability after qualification.
 
 ## Start here
 
@@ -73,21 +71,21 @@ DTO fields, enum values, exceptions and behavioral boundaries. Internal helpers 
 ## Installation and dependencies
 
 ```bash
-composer require maatify/email-delivery:1.3.0
+composer require maatify/email-delivery:1.4.0
 ```
 
-The exact 1.3.0 version is available from Packagist. Historical qualification instructions: At qualification, install
-`composer require maatify/email-delivery:1.2.0`; use the exact 1.3.0 command above when 1.3.0 is available from Packagist.
-The unpinned command `composer require maatify/email-delivery` resolves to the version Packagist offers at install time.
+Run that exact install command when 1.4.0 is available from Packagist. At qualification, install
+`composer require maatify/email-delivery:1.3.0`. The unpinned command
+`composer require maatify/email-delivery` resolves to the version Packagist offers at install time.
 
-Version 1.3.0 requires PHP 8.2+, JSON and PDO, plus `maatify/crypto`, Twig, PHPMailer (6.9+ or 7), PSR-3 logging and
-`symfony/polyfill-mbstring` (`mb_strcut` without the mbstring extension). Published 1.2.0 requires PHPMailer `^6.9`
-and does not declare the polyfill directly; these dependency changes are not part of 1.2.0.
-**Unreleased on `main`:** PHPMailer is `^7.4.1` only. PHPMailer published no 6.x release that fixes its December 2026
+Version 1.4.0 requires PHP 8.2+, JSON and PDO, plus `maatify/crypto`, Twig, PHPMailer (`^7.4.1`), PSR-3 logging and
+`symfony/polyfill-mbstring` (`mb_strcut` without the mbstring extension). Published 1.3.0 accepts PHPMailer `^6.9 || ^7.0`,
+and published 1.2.0 requires `^6.9` and does not declare the polyfill directly; the PHPMailer range of 1.4.0 is not part of either.
+In 1.4.0 PHPMailer is `^7.4.1` only. PHPMailer published no 6.x release that fixes its December 2026
 security advisories: 6.x and 7.0.0–7.3.0 are affected and 7.4.0 is the first fixed release. The accepted floor is 7.4.1
 (7.4.0 is not affected, but reports itself as 7.3.0 and its tag moved), so 6.x and 7.0.0–7.4.0 are no longer accepted; see
 [PHPMailer 7.4.1 or later](docs/book/transport.md#phpmailer-741-or-later) and
-[ADR-013](docs/ADR-013-PHPMailer-Security-Floor.md). Published 1.3.0 still accepts `^6.9 || ^7.0`.
+[ADR-013](docs/ADR-013-PHPMailer-Security-Floor.md).
 The production keyed and synthetic storage paths use MySQL/MariaDB with `pdo_mysql` and the package-owned
 [SQL files](schema/mysql). SQLite is used by legacy tests, not supported as keyed production storage.
 Supply your application PDO, crypto provider/context provider, renderer, transport and logger through DI.
