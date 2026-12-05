@@ -44,8 +44,10 @@ decision the transport had no setting that stops it.
    letters, digits and inner hyphens, at most 253 characters in all, stored in lower case.
    RFC 5321 section 4.1.1.1 asks a client for its fully qualified domain name in `EHLO`. Rejected: a single label, an IP
    address or address literal, a trailing dot, any whitespace or control character, a character outside that set and
-   a numeric last label. A Unicode name is converted with `idn_to_ascii` (UTS46, the flags PHPMailer uses for the domain
-   of an address) when `ext-intl` is loaded, and rejected, with a message to supply the ASCII form, when it is not.
+   a numeric last label. A name with non-ASCII characters is converted with `idn_to_ascii` (UTS46, the flags PHPMailer uses
+   for the domain of an address) when `ext-intl` is loaded, and the rule above is then applied to the ASCII result; when
+   `ext-intl` is not loaded it is rejected, with a message to supply the ASCII form. The rule says only what this library
+   accepts; it is no promise that a relay accepts the name.
    The rule is strict because PHPMailer silently replaces a name it does not accept with `localhost.localdomain`,
    and a configuration error should be loud.
 5. **The value is validated when the DTO is constructed** and throws `InvalidArgumentException`. Whitespace is

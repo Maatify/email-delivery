@@ -38,8 +38,8 @@ see [release preparation](docs/release-preparation.md) for qualification and pub
   unchanged by the owner's decision: left null, the transport does not touch PHPMailer's `Hostname`, so both still come from
   PHPMailer's own choice, `SERVER_NAME` or, in a worker, the machine's own name, which can therefore appear in the `Message-ID`
   of every message and in `EHLO`. Setting it is recommended, for example to the sender's domain. An explicit value must be an
-  ASCII fully qualified domain name of at least two labels and is stored in lower case; a Unicode name is converted when
-  `ext-intl` is loaded and rejected otherwise; anything else, including a single label, an IP address or literal, a trailing dot
+  ASCII fully qualified domain name of at least two labels and is stored in lower case; a Unicode name is converted to ASCII when
+  `ext-intl` is loaded (the check runs on the ASCII result) and rejected otherwise; anything else, including a single label, an IP address or literal, a trailing dot
   and whitespace (not trimmed), throws `InvalidArgumentException` at construction. No change to `EmailTransportInterface`, the
   `SmtpEmailTransport` constructor or `send()`. Left null, `send()` gains no validation and no new failure. With an explicit
   value `send()` adds no check either, but the server then sees a different `EHLO`/`HELO` identity and may refuse the connection

@@ -14,7 +14,9 @@ readonly class EmailTransportConfigDTO
      *                              Message-ID and as the name in EHLO/HELO. Null (the default) leaves PHPMailer's own
      *                              naming unchanged, which is `SERVER_NAME` or, in a worker, the machine's own name.
      *                              An explicit value must be an ASCII fully qualified domain name of at least two
-     *                              labels (Unicode is converted when ext-intl is loaded) and is stored in lower case.
+     *                              labels and is stored in lower case. A name with non-ASCII characters is converted to
+     *                              ASCII when ext-intl is loaded, validated as that ASCII result, and rejected without
+     *                              ext-intl. No promise is made that a relay accepts the name.
      *
      * @throws InvalidArgumentException when `$hostname` is not a fully qualified domain name
      */

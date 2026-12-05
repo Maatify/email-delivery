@@ -8,7 +8,9 @@ network boundary. It creates PHPMailer in exception mode, configures SMTP authen
 From/recipient, optional Reply-To, literal subject and HTML body, then calls `send()`. The published
 1.2.0 dependency accepts PHPMailer 6.9; the published 1.3.0 release adds PHPMailer 7 support.
 See the [1.3.0 publication record](../releases/1.3.0-publication.md) and [PHPMailer 6.9 and 7](#phpmailer-69-and-7).
-Unreleased `main` requires PHPMailer `^7.4.1`: see [PHPMailer 7.4.1 or later](#phpmailer-741-or-later).
+Unreleased `main` requires PHPMailer `^7.4.1`: see [PHPMailer 7.4.1 or later](#phpmailer-741-or-later). Unreleased `main` also
+lets you name the sending client with an optional `hostname`, which neither 1.2.0 nor 1.3.0 has: see
+[Host identity](#host-identity).
 
 | Configuration | Actual behavior |
 | --- | --- |
@@ -34,11 +36,13 @@ sender's domain:
 | `hostname=null` (the default) | unchanged: PHPMailer's own choice, `SERVER_NAME` or the machine's own name |
 | `hostname='mail.example.com'` | that name, lower case, in both places |
 
-`SERVER_NAME` and the machine's own name are not used when `hostname` is set. The value must be an ASCII fully qualified
-domain name of at least two labels; the DTO throws `InvalidArgumentException` at construction for anything else
-(a single label, an IP address or literal, a trailing dot, whitespace, an underscore or other character) without trimming
-it. A Unicode name is converted when `ext-intl` is loaded and rejected when it is not. Setting it does not change the
-envelope sender or the `From` header, which stay the configured address.
+`SERVER_NAME` and the machine's own name are not used when `hostname` is set. The name used is an ASCII fully qualified
+domain name of at least two labels, in lower case. A name with non-ASCII characters is first converted to its ASCII
+(punycode) form when `ext-intl` is loaded, and the validation runs on that ASCII result; without `ext-intl` such a name is
+rejected, and you supply the ASCII form yourself. The DTO throws `InvalidArgumentException` at construction when the result
+is not such a name (a single label, an IP address or literal, a trailing dot, whitespace, an underscore or another
+character), and it does not trim the value. The rule decides only what this library accepts; it is no promise that a relay
+accepts the name. Setting it does not change the envelope sender or the `From` header, which stay the configured address.
 
 What this does and does not guarantee. With `hostname=null`, `send()` has no new validation and no new failure. With an
 explicit value the check happens once, at construction, and `send()` adds none; but the SMTP server then sees a different
@@ -64,10 +68,11 @@ sets no plain-text alternative and does not itself escape arbitrary HTML supplie
 
 Version 1.2.0 accepts `phpmailer/phpmailer` `^6.9`. Version 1.3.0 accepts
 `^6.9 || ^7.0`. The transport creates its own `PHPMailer` (it does
-not subclass it) and uses only `isSMTP()`, `SMTPDebug`, `Host`, `SMTPAuth`, `Username`, `Password`, `Hostname`,
+not subclass it) and uses only `isSMTP()`, `SMTPDebug`, `Host`, `SMTPAuth`, `Username`, `Password`,
 `SMTPSecure` with `ENCRYPTION_STARTTLS`/`ENCRYPTION_SMTPS`, `SMTPAutoTLS`, `Port`, `Timeout`, `CharSet`,
 `setFrom()`, `addAddress()`, `addReplyTo()`, `isHTML()`, `Subject`, `Body`, `send()` and
-`PHPMailer\PHPMailer\Exception`. PHPMailer 7.0.0 is 6.11.1 with a major version, so 7.x carries 6.11's
+`PHPMailer\PHPMailer\Exception`. Those two releases never set `Hostname`; the unreleased [host identity](#host-identity)
+setting is the only code that does, and only when `hostname` is configured. PHPMailer 7.0.0 is 6.11.1 with a major version, so 7.x carries 6.11's
 changes too. What 7.x changes on the sending path, and why the transport is unaffected:
 
 | PHPMailer change | Effect on this transport |

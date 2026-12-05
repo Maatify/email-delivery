@@ -88,7 +88,9 @@ success is not proof of mailbox delivery. By default PHPMailer's own naming appl
 `SERVER_NAME`) can appear in the generated `Message-ID` and in `EHLO`/`HELO`. Unreleased
 ([ADR-014](../ADR-014-Transport-Host-Identity.md), awaiting the owner's acceptance): the optional
 `EmailTransportConfigDTO::$hostname` replaces it in both places, for example with the sender's domain, and is recommended;
-an explicit value that is not an ASCII fully qualified domain name throws `InvalidArgumentException` at construction.
+an explicit value must be an ASCII fully qualified domain name of at least two labels once converted: a name with non-ASCII
+characters is converted to ASCII when `ext-intl` is loaded (the validation runs on the ASCII result) and rejected without it,
+and any other value throws `InvalidArgumentException` at construction. The rule is no promise that a relay accepts the name.
 Left null, `send()` gains no validation and PHPMailer's own naming applies. With an explicit value `send()` adds no check either,
 but a relay may refuse the connection or the message because of the name, and the `EHLO` name is a separate SPF identity
 (RFC 7208 section 2.3) that the library neither checks nor publishes. See [SMTP configuration](../how-to/configure-smtp.md).

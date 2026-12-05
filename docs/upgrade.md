@@ -152,8 +152,9 @@ the sender's domain, so that an internal host name does not reach every recipien
   explicit name can change that result as well as relay acceptance. Publishing and checking the records for it is yours; the
   library does not evaluate or publish SPF, DKIM or DMARC.
 - Anything that parses the `Message-ID` domain of mail the application sends sees that name once it is set.
-- The value must be an ASCII fully qualified domain name of at least two labels (Unicode needs `ext-intl`); anything else throws
-  `InvalidArgumentException` when the DTO is built.
+- The stored value is an ASCII fully qualified domain name of at least two labels. Unicode is converted to ASCII with `ext-intl`
+  (the check runs on the ASCII result) and rejected without it; anything else throws `InvalidArgumentException` when the DTO
+  is built. The rule is no promise that a relay accepts the name.
 
 See [host identity](book/transport.md#host-identity) and [ADR-014](ADR-014-Transport-Host-Identity.md).
 
