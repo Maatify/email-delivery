@@ -1,9 +1,9 @@
 # Documentation
 
-This documentation describes the [1.3.0 release](../CHANGELOG.md#130), published on 2026-11-23, and the earlier
-[1.2.0 release](../CHANGELOG.md#120). Version-specific behavior is identified by version. See the
-[1.3.0 publication record](releases/1.3.0-publication.md) for qualification and Composer integrity evidence,
-and the [1.2.0 publication record](releases/1.2.0-publication.md) for its historical evidence.
+This documentation describes the [1.3.0 release](../CHANGELOG.md#130) and the [1.4.0 release target](../CHANGELOG.md#140).
+Version-specific behavior is identified by version; publication availability is not implied by this documentation.
+See the [1.3.0 publication record](releases/1.3.0-publication.md) for its qualification and Composer integrity evidence,
+and the [1.2.0 publication record](releases/1.2.0-publication.md) for the earlier release.
 
 ## Canonical consumer entry points
 
@@ -31,8 +31,8 @@ and the [1.2.0 publication record](releases/1.2.0-publication.md) for its histor
 - [ADR-011](ADR-011-Synthetic-Email-Recording.md): isolated synthetic recording without delivery
 - [ADR-010](ADR-010-Idempotent-Email-Enqueue.md): extension published in 1.2.0 for keyed acceptance
 - [ADR-012](ADR-012-Worker-Connection-Recovery-And-Processing-Lease.md): worker reconnect and processing lease shipped in 1.3.0; owner acceptance recorded on 2026-11-22
-- [ADR-013](ADR-013-PHPMailer-Security-Floor.md): PHPMailer `^7.4.1` security floor; unreleased; owner acceptance recorded on 2026-12-05
-- [ADR-014](ADR-014-Transport-Host-Identity.md): an opt-in name for the SMTP transport (Message-ID domain and EHLO), default unchanged; unreleased; owner acceptance recorded on 2026-12-05
+- [ADR-013](ADR-013-PHPMailer-Security-Floor.md): PHPMailer `^7.4.1` security floor, in the 1.4.0 release target; owner acceptance recorded on 2026-12-05
+- [ADR-014](ADR-014-Transport-Host-Identity.md): an opt-in name for the SMTP transport (Message-ID domain and EHLO), default unchanged, in the 1.4.0 release target; owner acceptance recorded on 2026-12-05
 
 The idempotency reference owns the detailed request/receipt rules. The upgrade guide owns SQL adoption.
 Other pages link to those contracts rather than define alternative retry, retention or authentication policy.

@@ -2,7 +2,8 @@
 
 [Documentation](README.md) · [API contract](reference/idempotency.md) · [Release preparation](release-preparation.md) · [1.3.0 publication record](releases/1.3.0-publication.md)
 
-These instructions cover fresh installs and upgrades to the released 1.3.0 package (published 2026-11-23).
+These instructions cover fresh installs and upgrades to the released 1.3.0 package (published 2026-11-23) and, in the sections
+marked as such, the 1.4.0 release target.
 
 Apply the package-owned MySQL/MariaDB SQL before adopting keyed enqueue. The package does not
 run migrations, silently ALTER incompatible tables, backfill identities or deduplicate old content.
@@ -127,25 +128,30 @@ server, on PHPMailer 6.9.0 and on the latest 7.x.
 
 <a id="phpmailer-741-or-later"></a>
 
-## PHPMailer 7.4.1 or later — Unreleased
+## PHPMailer 7.4.1 or later — 1.4.0 release target
 
-Unreleased `main` accepts only `phpmailer/phpmailer` `^7.4.1` ([ADR-013](ADR-013-PHPMailer-Security-Floor.md), accepted
+The 1.4.0 release target accepts only `phpmailer/phpmailer` `^7.4.1` ([ADR-013](ADR-013-PHPMailer-Security-Floor.md), accepted
 by the owner). PHPMailer 6.x and 7.0.0–7.3.0 are affected by upstream security advisories and 7.4.0 is the first
 release that fixes them (see the [transport book](book/transport.md#phpmailer-741-or-later)). The floor is 7.4.1
 rather than 7.4.0 only because 7.4.0 reports itself as 7.3.0 and its git tag was moved after Packagist indexed it;
 7.4.0 itself is not affected. No SQL or code change is needed. An application that
-requires `phpmailer/phpmailer` itself must allow `^7.4.1` before it can install the new release: an application pinned to
+requires `phpmailer/phpmailer` itself must allow `^7.4.1` before it can install 1.4.0: an application pinned to
 PHPMailer 6.x (for example `^6.9`) gets a Composer conflict and stays on the version it has. Move it with
 `composer require phpmailer/phpmailer:^7.4.1`, then `composer audit`. The application's own PHPMailer calls are not part of
 this package's contract; read PHPMailer's 7.x upgrade notes if it uses PHPMailer directly.
 
-## Message-ID domain and EHLO name — Unreleased
+## Message-ID domain and EHLO name — 1.4.0 release target
 
 No SQL change, and no change unless you opt in. Upgrading leaves the SMTP transport's choice of name as it was: the
 generated `Message-ID` domain and the `EHLO`/`HELO` name stay PHPMailer's own choice, `SERVER_NAME` or the machine's own name.
 The optional `EmailTransportConfigDTO::$hostname` replaces that name in both places and is recommended, for example set to
-the sender's domain, so that an internal host name does not reach every recipient. Before setting it:
+the sender's domain or a subdomain of it, so that an internal host name does not reach every recipient. Before setting it:
 
+- Some servers refuse a client whose `EHLO`/`HELO` names one of their own hosted domains. Through a provider's submission
+  server that also hosts the sender's domain, prefer a subdomain you control that is not hosted there as email, for example
+  `mailer.example.com`. Send one test message through your server and check delivery, the `Message-ID` and the `Received`
+  headers. The relay may still record the client's IP address and reverse-DNS name in `Received`, which the library does not
+  control. This is advice, not a guarantee.
 - A relay that allow-lists `EHLO` names, or that requires the name to resolve, must accept the name you choose; otherwise it
   can refuse the connection or the message, and `send()` then throws `EmailTransportException` as for any relay failure.
 - The `EHLO`/`HELO` name is also a separate SPF identity that receivers can check ([RFC 7208 section 2.3](https://www.rfc-editor.org/rfc/rfc7208.html#section-2.3) recommends it), so an

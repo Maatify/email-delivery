@@ -8,7 +8,7 @@ network boundary. It creates PHPMailer in exception mode, configures SMTP authen
 From/recipient, optional Reply-To, literal subject and HTML body, then calls `send()`. The published
 1.2.0 dependency accepts PHPMailer 6.9; the published 1.3.0 release adds PHPMailer 7 support.
 See the [1.3.0 publication record](../releases/1.3.0-publication.md) and [PHPMailer 6.9 and 7](#phpmailer-69-and-7).
-Unreleased `main` requires PHPMailer `^7.4.1`: see [PHPMailer 7.4.1 or later](#phpmailer-741-or-later). Unreleased `main` also
+The 1.4.0 release target requires PHPMailer `^7.4.1`: see [PHPMailer 7.4.1 or later](#phpmailer-741-or-later). It also
 lets you name the sending client with an optional `hostname`, which neither 1.2.0 nor 1.3.0 has: see
 [Host identity](#host-identity).
 
@@ -22,19 +22,26 @@ lets you name the sending client with an optional `hostname`, which neither 1.2.
 
 <a id="host-identity"></a>
 
-## Host identity: Message-ID and EHLO — Unreleased
+## Host identity: Message-ID and EHLO — 1.4.0 release target
 
 PHPMailer names the sending client itself, and uses that name as the domain of the generated `Message-ID` header and as
 the argument of `EHLO` (and of `HELO`, when the server rejects `EHLO`). It picks `SERVER_NAME` and, in a worker (no web
 request), the machine's own name. **By default the transport leaves this as it is, so the machine's own name can appear in
 the `Message-ID` of every message you send and in the `EHLO` sent to the SMTP server.** Set the optional `hostname`
 ([ADR-014](../ADR-014-Transport-Host-Identity.md), accepted by the owner) to avoid that, for example to the
-sender's domain:
+sender's domain or a subdomain of it (see *Choosing the value* below):
 
 | Configuration | Message-ID domain and EHLO/HELO name |
 | --- | --- |
 | `hostname=null` (the default) | unchanged: PHPMailer's own choice, `SERVER_NAME` or the machine's own name |
 | `hostname='mail.example.com'` | that name, lower case, in both places |
+
+**Choosing the value.** Some servers refuse a client whose `EHLO`/`HELO` names one of their own hosted domains. When you
+send through a provider's SMTP submission server that also hosts the sender's domain, prefer a subdomain you control that is
+not hosted there as email, for example `mailer.example.com`, over the sender's domain itself. Before relying on a value, send
+one test message through your server and check delivery, the `Message-ID` and the `Received` headers of what arrives. The relay
+may still record the client's IP address and reverse-DNS name in `Received`; that is outside this library's control. This is
+advice, not a guarantee: what a server accepts is its own policy, and the name you choose is also the SPF identity described below.
 
 `SERVER_NAME` and the machine's own name are not used when `hostname` is set. The name used is an ASCII fully qualified
 domain name of at least two labels, in lower case. A name with non-ASCII characters is first converted to its ASCII
@@ -71,8 +78,8 @@ Version 1.2.0 accepts `phpmailer/phpmailer` `^6.9`. Version 1.3.0 accepts
 not subclass it) and uses only `isSMTP()`, `SMTPDebug`, `Host`, `SMTPAuth`, `Username`, `Password`,
 `SMTPSecure` with `ENCRYPTION_STARTTLS`/`ENCRYPTION_SMTPS`, `SMTPAutoTLS`, `Port`, `Timeout`, `CharSet`,
 `setFrom()`, `addAddress()`, `addReplyTo()`, `isHTML()`, `Subject`, `Body`, `send()` and
-`PHPMailer\PHPMailer\Exception`. Those two releases never set `Hostname`; the unreleased [host identity](#host-identity)
-setting is the only code that does, and only when `hostname` is configured. PHPMailer 7.0.0 is 6.11.1 with a major version, so 7.x carries 6.11's
+`PHPMailer\PHPMailer\Exception`. Those two releases never set `Hostname`; the [host identity](#host-identity) setting of the 1.4.0 release target
+is the only code that does, and only when `hostname` is configured. PHPMailer 7.0.0 is 6.11.1 with a major version, so 7.x carries 6.11's
 changes too. What 7.x changes on the sending path, and why the transport is unaffected:
 
 | PHPMailer change | Effect on this transport |
@@ -91,9 +98,9 @@ and on the latest 7.x, and checks the delivered sender, recipient, Reply-To, UTF
 
 <a id="phpmailer-741-or-later"></a>
 
-## PHPMailer 7.4.1 or later — Unreleased
+## PHPMailer 7.4.1 or later — 1.4.0 release target
 
-Unreleased `main` declares `phpmailer/phpmailer` `^7.4.1` ([ADR-013](../ADR-013-PHPMailer-Security-Floor.md),
+The 1.4.0 release target declares `phpmailer/phpmailer` `^7.4.1` ([ADR-013](../ADR-013-PHPMailer-Security-Floor.md),
 accepted by the owner). PHPMailer 7.4.0 is the first release that fixes eight security advisories affecting every
 earlier release (here: 6.x and 7.0.0–7.3.0), and PHPMailer published no 6.x release with those fixes (6.12.0 is the
 last 6.x release), so a range that keeps 6.x cannot be secure. There are two floors. The security-fix floor is 7.4.0,
@@ -101,8 +108,10 @@ and 7.4.0 itself is not affected. The accepted floor, where this package's range
 is the same for PHP 8.2 and later, but the 7.4.0 tree reports itself as 7.3.0 (`PHPMailer::VERSION` and the `X-Mailer`
 header) and its git tag was moved after Packagist indexed it, while 7.4.1 is the first release where the Packagist
 artifact, the tag and the runtime version string agree. PHPMailer 7.x needs the same PHP (5.5 or later), `ext-ctype`, `ext-filter` and `ext-hash` as 6.x,
-so the supported PHP 8.2+ range is unchanged, and the public transport contract (`EmailTransportInterface`,
-`SmtpEmailTransport`, `EmailTransportConfigDTO`) is unchanged.
+so the supported PHP 8.2+ range is unchanged, and moving the floor does not change the public API
+(`EmailTransportInterface`, `SmtpEmailTransport`, `EmailTransportConfigDTO`). The 1.4.0 release target separately adds the
+optional `hostname` to `EmailTransportConfigDTO` ([host identity](#host-identity)): the interfaces, the default behavior and
+existing callers are unaffected by it.
 
 | Upstream advisory (fixed in 7.4.0) | Affects | Reachable through this transport? |
 | --- | --- | --- |
@@ -134,5 +143,5 @@ excludes every
 affected release, because the declared range is what protects an installation whose Composer cannot block advisories
 (before 2.9, or with `policy.advisories.block` off) and what protects code that uses PHPMailer beside this package.
 `tests/Unit/PhpMailerConstraintTest.php` fails if the range admits a release below the floor, and the CI matrix runs
-the suite, including the real-SMTP test, on 7.4.1 and on the latest release the range allows, then runs
+the suite, including the real-SMTP test, on 7.4.1 and on the latest release the range allows, and also runs
 `composer audit --locked --no-dev`.

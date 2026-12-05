@@ -101,7 +101,7 @@ function verifyPublicationClaimsAreTemporal(string $root): void
     $mutableClaim = '/\blatest\b.{0,120}\bpublished\b|\bpublished\b.{0,100}\blatest\b'
         . '|\b(?:unpublished|not published|being prepared|not yet available|not yet published)\b'
         . '|\bpublication state\b|\bonly after\b.{0,80}\bpublished\b|\buntil then\b'
-        . '|\bcandidate-only\b|\bprepared (?:1\.3\.0|source|candidate)\b|\b1\.3\.0\s+candidate\b'
+        . '|\bcandidate-only\b|\bprepared (?:\d+\.\d+\.\d+|source|candidate)\b|\b\d+\.\d+\.\d+\s+candidate\b'
         . '|\b(?:current|currently)\b.{0,40}\bpublished\b/i';
 
     foreach (requiredFiles($root) as $path) {
@@ -267,7 +267,7 @@ function verifyIdentity(string $root, string $version): void
     ensure(str_contains($readme, 'Publication state **at qualification**: **unpublished**.'), 'README must preserve the qualification publication snapshot.');
     ensure(str_contains($readme, $qualificationBaselineLine), 'README qualification published baseline differs from the observed baseline.');
     if (!$published) {
-        ensure(str_contains($readme, 'At qualification, install') && str_contains($readme, 'when 1.3.0 is available from Packagist'), 'Missing qualification installation boundary.');
+        ensure(str_contains($readme, 'At qualification, install') && str_contains($readme, 'when ' . $version . ' is available from Packagist'), 'Missing qualification installation boundary.');
         ensure(str_contains($securityFacts, 'At qualification, version **' . $baseline . '** was the latest **published** version within the supported 1.x line.'),
             'Security policy latest published version differs from the observed baseline.');
         ensure(str_contains($securityFacts, 'At qualification, version **' . $version . '** was an **unpublished** release target'),

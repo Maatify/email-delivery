@@ -3,8 +3,8 @@
 [Usage Guide](../guides/USAGE_GUIDE.md) · [Examples](../../examples/README.md) · [Schema adoption](../upgrade.md)
 
 This is the canonical supported public/runtime/behavioral reference and complete Public Runtime API
-inventory for this package. It describes the released **1.3.0** contract and identifies the earlier **1.2.0**
-contract where relevant. Version 1.3.0 was published on 2026-11-23; see its [publication record](../releases/1.3.0-publication.md).
+inventory for this package. It describes the released **1.3.0** contract and the **1.4.0 release target**, and identifies the
+earlier **1.2.0** contract where relevant. Version 1.3.0 was published on 2026-11-23; see its [publication record](../releases/1.3.0-publication.md).
 Exact package/dependency/platform/autoload facts remain owned by [composer.json](../../composer.json).
 The specialized [keyed reference](idempotency.md) and [synthetic reference](synthetic-recording.md)
 are normative constituent chapters of this reference within their named scopes; their detailed rules
@@ -16,7 +16,7 @@ PHP ^8.2, JSON and PDO are declared requirements. In 1.3.0, `maatify/crypto`, Tw
 PHPMailer (`^6.9 || ^7.0`), PSR logging and `symfony/polyfill-mbstring` are production dependencies;
 inject instances rather than relying on a framework or environment loader. Published 1.2.0 requires
 PHPMailer `^6.9` and does not directly require the polyfill. The broadened PHPMailer constraint and
-direct polyfill requirement are not included in 1.2.0. Unreleased `main` narrows PHPMailer to `^7.4.1`
+direct polyfill requirement are not included in 1.2.0. The 1.4.0 release target narrows PHPMailer to `^7.4.1`
 ([ADR-013](../ADR-013-PHPMailer-Security-Floor.md), accepted by the owner); PHPMailer 6.x has no
 release with its December 2026 security fixes.
 SQL adapters use MySQL/MariaDB/PDO MySQL and package schema. SQLite appears only in legacy tests.
@@ -85,9 +85,11 @@ HTML subject/body with optional Reply-To. `encryption='tls'` enables STARTTLS, `
 null/other values disable AutoTLS. The DTO does not validate a provider's TLS policy or enforce
 mandatory encryption. The constructor does not send. Transport errors use `EmailTransportException`;
 success is not proof of mailbox delivery. By default PHPMailer's own naming applies, so the machine's own name (or
-`SERVER_NAME`) can appear in the generated `Message-ID` and in `EHLO`/`HELO`. Unreleased
+`SERVER_NAME`) can appear in the generated `Message-ID` and in `EHLO`/`HELO`. In the 1.4.0 release target
 ([ADR-014](../ADR-014-Transport-Host-Identity.md), accepted by the owner): the optional
-`EmailTransportConfigDTO::$hostname` replaces it in both places, for example with the sender's domain, and is recommended;
+`EmailTransportConfigDTO::$hostname` replaces it in both places, for example with the sender's domain or a subdomain you
+control, and is recommended (some servers refuse a client whose `EHLO` names one of their own hosted domains: send a test
+message and check the `Message-ID` and `Received` headers first);
 an explicit value must be an ASCII fully qualified domain name of at least two labels once converted: a name with non-ASCII
 characters is converted to ASCII when `ext-intl` is loaded (the validation runs on the ASCII result) and rejected without it,
 and any other value throws `InvalidArgumentException` at construction. The rule is no promise that a relay accepts the name.

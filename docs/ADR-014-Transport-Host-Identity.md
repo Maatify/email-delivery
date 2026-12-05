@@ -1,11 +1,11 @@
 # ADR-014: An opt-in name for the SMTP transport
 
-**Status:** ACCEPTED, not yet released. The owner accepted this ADR on 2026-12-05 in
+**Status:** ACCEPTED FOR 1.4.0. The owner accepted this ADR on 2026-12-05 in
 [their decision on the pull request](https://github.com/Maatify/email-delivery/pull/27#issuecomment-7445807037): the new behavior is opt-in and the
 default stays as it is, which differs on purpose from the default the original
-[issue #26](https://github.com/Maatify/email-delivery/issues/26) suggested. Acceptance is not permission to merge or release.
-The change is implemented on its branch and is neither merged nor released; release authorization is a separate decision
-that this ADR does not make.
+[issue #26](https://github.com/Maatify/email-delivery/issues/26) suggested. Acceptance is not permission to release.
+The change was merged to `main` in [pull request #27](https://github.com/Maatify/email-delivery/pull/27); release
+authorization is a separate decision that this ADR does not make, and it does not authorize a tag, a release or publication.
 
 **Date:** 2026-12-05
 
@@ -83,8 +83,8 @@ decision the transport had no setting that stops it.
   evaluate or publish SPF, DKIM or DMARC and does not take that on. The envelope sender and the `From` header are not
   changed by this setting.
 - **Release impact.** A new public optional setting with no default change is a minor version change under SemVer.
-  The owner's decision for the next release is 1.4.0 ([ADR-013](ADR-013-PHPMailer-Security-Floor.md)), the release that
-  carries the PHPMailer floor of issue #25; this ADR does not authorize a release.
+  The owner's decision is that the release carrying it is 1.4.0 ([ADR-013](ADR-013-PHPMailer-Security-Floor.md)), the
+  release that also carries the PHPMailer floor of issue #25; this ADR does not authorize a release.
 - **Evidence.** `tests/Unit/SmtpEmailTransportIdentityTest.php` sends through the real transport to an in-test SMTP
   server and asserts the bytes received: that the default is unchanged (the name PHPMailer resolves on its own), and that
   an explicit value names the `Message-ID` domain and the `EHLO`/`HELO` argument. `tests/Unit/TransportHostnameTest.php`

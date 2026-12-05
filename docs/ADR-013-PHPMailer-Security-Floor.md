@@ -1,10 +1,10 @@
 # ADR-013: PHPMailer security floor
 
-**Status:** ACCEPTED, not yet released. The owner accepted this ADR on 2026-12-05, including dropping PHPMailer 6.x for
-consumers (it changes a runtime dependency range). The owner also decided on 2026-12-05 that the next release is 1.4.0
-(a minor release: the dependency contract narrows while the PHP requirement and the public API do not). This
-records those decisions; the release authorization is a separate decision that this ADR does not make, and no version
-bump, tag or release is part of it. It is not shipped in any release.
+**Status:** ACCEPTED FOR 1.4.0. The owner accepted this ADR on 2026-12-05, including dropping PHPMailer 6.x for
+consumers (it changes a runtime dependency range). The owner also decided on 2026-12-05 that the release carrying it is
+1.4.0 (a minor release: the dependency contract narrows while the PHP requirement and the public API do not). This
+records those decisions; release authorization is a separate decision that this ADR does not make, and it does not
+authorize a tag, a release or publication.
 
 **Date:** 2026-12-05
 
@@ -68,11 +68,11 @@ Upstream had assigned no CVE identifiers when these were published (the 7.4.0 re
    same range is not), or when the lowest CI leg is not exactly the floor or the latest CI leg is not exactly
    the declared range. Negative controls in the test show that each of those is detected. CI runs the full suite on the
    floor and on the declared range (the latest release it allows), checks that the resolved release satisfies the leg
-   exactly (not by prefix), then runs `composer audit --locked --no-dev`. No advisory is ignored or suppressed anywhere.
+   exactly (not by prefix), and also runs `composer audit --locked --no-dev`. No advisory is ignored or suppressed anywhere.
 
 ## Consequences
 
-- An application that requires PHPMailer 6.x (for example `^6.9`) cannot install the next release of this package until
+- An application that requires PHPMailer 6.x (for example `^6.9`) cannot install 1.4.0 until
   it moves to `^7.4.1`. This is a deliberate narrowing. The release number, 1.4.0 (minor), is the owner's decision of 2026-12-05 and
   reflects the nature of the change (a narrowed dependency contract; the PHP requirement and the public API are
   unchanged). The number does not resolve the conflict: under any number, an installation whose own constraint allows
