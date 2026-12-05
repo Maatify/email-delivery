@@ -18,8 +18,10 @@ jobs:
       fail-fast: false
       matrix:
         php: [ "8.2", "8.3", "8.4", "8.5" ]
-        # The lowest supported PHPMailer (the floor of composer.json, the first release carrying every upstream
-        # security fix; PhpMailerConstraintTest keeps the two equal), and the latest release the range allows.
+        # The lowest accepted PHPMailer (the floor of composer.json: 7.4.1 carries every upstream security fix and is
+        # the first such release whose artifact, tag and version string agree; 7.4.0 has the fixes too but is excluded)
+        # and the declared range itself, which resolves to the latest release it allows. PhpMailerConstraintTest keeps
+        # both legs equal to composer.json.
         phpmailer: [ "7.4.1", "^7.4.1" ]
 
     services:
