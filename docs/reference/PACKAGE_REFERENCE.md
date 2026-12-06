@@ -129,7 +129,7 @@ column (detected per batch) the lease is compared as instants and stamped exactl
 sent again; at the cap it is settled `failed` with `processing_lease_expired`. The claim reads through
 `idx_email_queue_claim` from schema 005; without it the claim's candidate reads scan the table. Either way it
 locks only its candidates, by primary key. A repeat after a lost
-acknowledgement keeps the first `sent_at` and `retry_after`. `last_error` holds the last stored error (a prior
+acknowledgement keeps the first `sent_at` and `retry_after`. From 1.4.1, `last_error` holds the last stored error (a prior
 error may remain while a job is pending, processing or `failed`); the `sent` write sets it to an empty string when
 it takes effect and leaves `attempts` unchanged (after a lost acknowledgement the outcome is uncertain to the worker; a
 row that was updated is already cleared). Previously `sent` rows are not automatically backfilled, and the error is also

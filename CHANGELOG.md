@@ -1,14 +1,18 @@
 # Changelog
 
 Changes follow [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) and
-[Semantic Versioning](https://semver.org/spec/v2.0.0.html). Published dates below use the corresponding
-GitHub Release publication date in UTC. The latest release is [1.4.0](docs/releases/1.4.0-publication.md);
-see [release preparation](docs/release-preparation.md) for qualification and publication procedures.
+[Semantic Versioning](https://semver.org/spec/v2.0.0.html). This file's Unreleased section does not
+publish a version. See [release preparation](docs/release-preparation.md).
+Published dates below use the corresponding GitHub Release publication date in UTC.
 
 ## [Unreleased]
 
+<a id="141"></a>
+
+## [1.4.1]
+
 ### Fixed
-- A job that failed temporarily and then sent successfully no longer keeps its old error text. The worker's `sent`
+- A job that failed temporarily and then sent successfully no longer keeps its old error text (#33). The worker's `sent`
   write now sets `last_error` to an empty string (not `NULL`, so a `NOT NULL DEFAULT ''` column stays valid) and leaves
   `attempts` unchanged. Contract: while a job is pending, retrying, `processing` or `failed`, `last_error` holds the
   last error stored (a prior error may remain during processing or a retry until the job settles). The empty string is
@@ -17,7 +21,7 @@ see [release preparation](docs/release-preparation.md) for qualification and pub
   was updated: when it was, `last_error` is already empty and the first `sent_at` is kept. There is no automatic
   backfill of previously `sent` rows and no schema change, and a fresh standalone row may hold `NULL`. The retry and
   permanent-failure writes are unchanged; errors are also emitted through the supplied logger, which is not a
-  guarantee of log retention.
+  guarantee of log retention. This patch release changes no public API, PHP requirement, dependency range or schema.
 
 <a id="140"></a>
 

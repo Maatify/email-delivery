@@ -1,9 +1,10 @@
-# Release 1.4.0 preparation and verification
+# Release 1.4.1 preparation and verification
 
-[Documentation](README.md) · [Package Reference](reference/PACKAGE_REFERENCE.md) · [1.4.0 changelog](../CHANGELOG.md#140)
+[Documentation](README.md) · [Package Reference](reference/PACKAGE_REFERENCE.md) · [1.4.1 changelog](../CHANGELOG.md#141) · [1.4.0 changelog](../CHANGELOG.md#140)
 
-Version 1.4.0 is the Stable 1.x release published on 2026-12-05. Its immutable tag and [publication record](releases/1.4.0-publication.md)
-contain the qualified SHA and publication evidence. The immutable 1.3.0 artifact and [publication record](releases/1.3.0-publication.md),
+At qualification, target 1.4.1 was an unpublished Stable 1.x patch release. At qualification, the latest published release was 1.4.0
+(published on 2026-12-05). The 1.4.0 immutable tag and [publication record](releases/1.4.0-publication.md)
+contain its qualified SHA and publication evidence. The immutable 1.3.0 artifact and [publication record](releases/1.3.0-publication.md),
 and the 1.2.0 artifact and [publication record](releases/1.2.0-publication.md), remain historical evidence. This guide retains the
 preparation, qualification and verification procedures; it does not authorize a future tag, GitHub Release, Packagist
 publication, or production migration.
@@ -11,7 +12,10 @@ publication, or production migration.
 ## Candidate content
 
 For a candidate, `release-target.json`, VERSION, README identity/install boundary, undated CHANGELOG allocation and
-SECURITY lifecycle wording must identify the same target. For 1.4.0 the observed baseline at qualification was 1.3.0, and its
+SECURITY lifecycle wording must identify the same target. For 1.4.1 the observed baseline at qualification was 1.4.0, and its
+only change was the worker's `last_error` fix (with its tests and documentation); it had no API, PHP requirement, dependency range or SQL
+change. Review the [1.4.1 semantic review](releases/1.4.1-review.md) and [curated release notes](releases/1.4.1-notes.md).
+For 1.4.0 the observed baseline at qualification was 1.3.0, and its
 main changes were the PHPMailer `^7.4.1` security floor and the opt-in SMTP transport `hostname`, with the associated CI,
 test and documentation work; it had no SQL change.
 Review the [1.4.0 semantic review](releases/1.4.0-review.md), [curated release notes](releases/1.4.0-notes.md),
@@ -77,7 +81,7 @@ alongside it.
 6. Only after both gates and review pass on that exact main SHA does it become release-qualified. Any later
    commit intended for the same release needs qualification again.
 7. Obtain separate owner authorization for tag/release/publication and use exactly that SHA. Do not move
-   an existing tag. Use curated release notes (for 1.4.0, [these](releases/1.4.0-notes.md)), not a PR-body dump.
+   an existing tag. Use curated release notes (for 1.4.1, [these](releases/1.4.1-notes.md); for 1.4.0, [these](releases/1.4.0-notes.md)), not a PR-body dump.
 
 ## Post-publication verification
 
@@ -120,5 +124,6 @@ documentation, example, CI and published-artifact verification after that reconc
 `check:artifact` also fails when a guide, chapter, example or the current release's own notes or publication record says of itself
 that it describes, targets or follows an earlier release instead of the published one. It is a narrow wording check, not a
 semantic one: third-person history, the changelog, preparation review snapshots and the records of earlier releases are not
-inspected. Do not
+inspected. For 1.4.1 the same reconciliation applies to its notes and a new `docs/releases/1.4.1-publication.md`, and the version-scoped claims in the guides
+(for example "describes the released 1.4.0 package") move to 1.4.1. Do not
 rewrite the immutable release artifact; any tracked correction to it needs a new version.

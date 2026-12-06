@@ -34,7 +34,7 @@ before anything is claimed. The worker never changes the mode. The worker's tran
    attempt are settled `failed` (`processing_lease_expired`) without a send. Commit before external work.
 5. Per row: renew the lease and confirm this attempt still owns the row, then decrypt recipient/payload,
    decode JSON, inject `lang` from payload language, render and call transport.
-6. On a returned transport call, record `sent` and, in the same UPDATE, set `last_error` to an empty string. If that
+6. On a returned transport call, record `sent` and, from 1.4.1, in the same UPDATE set `last_error` to an empty string. If that
    UPDATE did not take effect the prior error stays (see the lease contract below); if only its acknowledgement was
    lost, the outcome is uncertain to the worker and a row that was updated is already cleared. Handled row
    failures are retried or marked `failed` and store their error in `last_error`.

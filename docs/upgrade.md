@@ -164,6 +164,13 @@ the sender's domain or a subdomain of it, so that an internal host name does not
 
 See [host identity](book/transport.md#host-identity) and [ADR-014](ADR-014-Transport-Host-Identity.md).
 
+## `last_error` cleared on send — 1.4.1
+
+No SQL change and nothing to configure. From 1.4.1 the worker sets `last_error` to an empty string in the same UPDATE that sets
+`status = 'sent'`, so a job that failed temporarily and then sent no longer keeps its old error text. The empty string is valid for
+a `NOT NULL DEFAULT ''` column and for the package's nullable one; `attempts` is unchanged. Rows already `sent` are not automatically backfilled,
+and the package provides no backfill. See the [worker book](book/worker.md) and the [package reference](reference/PACKAGE_REFERENCE.md).
+
 ## Worker processing lease — 1.3.0
 
 No other SQL change is needed. The upgraded worker stamps and renews `updated_at` on `processing` rows and

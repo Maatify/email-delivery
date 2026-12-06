@@ -5,18 +5,14 @@
 
 ## Artifact identity
 
-At publication update on 2026-12-05, the latest published version within the supported 1.x line is **1.4.0**.
-It was published on 2026-12-05 from `72934953316cb64d2494a90a7b7225ad617124ac`; see the
-[publication record](docs/releases/1.4.0-publication.md).
-
-At qualification, version **1.3.0** was the latest **published** version within the supported 1.x line.
-At qualification, version **1.4.0** was an **unpublished** release target; this qualification snapshot does not assert
-availability after qualification. The 1.3.0 tagged artifact and its [publication record](docs/releases/1.3.0-publication.md)
+At qualification, version **1.4.0** was the latest **published** version within the supported 1.x line.
+At qualification, version **1.4.1** was an **unpublished** release target; this qualification snapshot does not assert
+availability after qualification. The 1.4.0 tagged artifact and its [publication record](docs/releases/1.4.0-publication.md)
 remain immutable. Publication does not change the security reporting route or create a different support policy.
 
 ## Supported Versions
 
-At qualification, the active security-supported major line was 1.x; the supported line remains 1.x.
+At qualification, the active security-supported major line was 1.x.
 
 | Version | Supported          |
 | ------- | ------------------ |
