@@ -116,5 +116,8 @@ available-state accurate in `SECURITY_AUDIT.md`, `docs/README.md`,
 `docs/upgrade.md`, this guide and `docs/releases/1.4.0-notes.md`, and add a publication record. Convert the draft notes
 to the published release notes. Keep `docs/releases/1.4.0-review.md` as a historical preparation snapshot. Re-run
 documentation, example, CI and published-artifact verification after that reconciliation. In the published state
-`check:artifact` fails when a guide, chapter or example still presents an earlier release as the one it describes. Do not
+`check:artifact` also fails when a guide, chapter, example or the current release's own notes or publication record says of itself
+that it describes, targets or follows an earlier release instead of the published one. It is a narrow wording check, not a
+semantic one: third-person history, the changelog, preparation review snapshots and the records of earlier releases are not
+inspected. Do not
 rewrite the immutable release artifact; any tracked correction to it needs a new version.
