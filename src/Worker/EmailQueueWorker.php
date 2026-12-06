@@ -433,10 +433,11 @@ final class EmailQueueWorker
         try {
             // Not fenced by attempt: the email went out, so `sent` wins even if another batch reclaimed or settled the row.
             // sent_at keeps the first recorded send: a repeat after a lost acknowledgement, or a second real send
-            // after a lease expiry, changes nothing.
+            // after a lease expiry, changes nothing. last_error is cleared to an empty string (the column is NOT NULL in
+            // consumer schemas): it describes a job that is still pending, retrying or failed, never a sent one. attempts stays.
             $this->withReconnect(static function (PDO $pdo) use ($table, $id, $clock): void {
                 $pdo->prepare(
-                    "UPDATE `$table` SET status = 'sent', sent_at = COALESCE(sent_at, $clock) WHERE id = :id"
+                    "UPDATE `$table` SET status = 'sent', last_error = '', sent_at = COALESCE(sent_at, $clock) WHERE id = :id"
                 )->execute(['id' => $id]);
             });
         } catch (Throwable $failure) {

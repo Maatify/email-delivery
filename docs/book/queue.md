@@ -31,6 +31,9 @@ and `processing` jobs whose [processing lease](worker.md#processing-lease) has e
 operational failure boundaries are documented in [worker](worker.md); a receipt is not an SMTP delivery
 receipt or a mechanism to revive `processing` jobs.
 
+`last_error` holds the last error while a job is pending, retrying or `failed`. A successful send sets the job
+`sent` and clears `last_error` to an empty string; `attempts` is left unchanged and the earlier errors remain in the logs.
+
 
 ## Separate inert storage
 

@@ -129,7 +129,9 @@ column (detected per batch) the lease is compared as instants and stamped exactl
 sent again; at the cap it is settled `failed` with `processing_lease_expired`. The claim reads through
 `idx_email_queue_claim` from schema 005; without it the claim's candidate reads scan the table. Either way it
 locks only its candidates, by primary key. A repeat after a lost
-acknowledgement keeps the first `sent_at` and `retry_after`. Retry/failed writes are
+acknowledgement keeps the first `sent_at` and `retry_after`. `last_error` holds the last error while a job is
+pending, retrying or `failed`; the `sent` write clears it to an empty string and leaves `attempts` unchanged
+(errors stay in the logs). Retry/failed writes are
 fenced by attempt; the `sent` write is not. A failed `sent` write never writes pending/failed: it is
 logged (`Email sent but status write failed`) and the row is left to its lease. For every outcome write,
 a connection still lost after one reconnect is rethrown and stops the batch; other errors, such as a lock

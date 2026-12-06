@@ -7,6 +7,12 @@ see [release preparation](docs/release-preparation.md) for qualification and pub
 
 ## [Unreleased]
 
+### Fixed
+- A job that failed temporarily and then sent successfully no longer keeps its old error text. The worker's `sent`
+  write now sets `last_error` to an empty string (not `NULL`, so a `NOT NULL DEFAULT ''` column stays valid) and leaves
+  `attempts` unchanged. Contract: `last_error` holds the last error while a job is pending, retrying or `failed`, and is
+  empty once it is `sent`. The retry and permanent-failure writes are unchanged and the errors stay in the logs.
+
 <a id="140"></a>
 
 ## [1.4.0] - 2026-12-05

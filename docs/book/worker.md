@@ -34,7 +34,8 @@ before anything is claimed. The worker never changes the mode. The worker's tran
    attempt are settled `failed` (`processing_lease_expired`) without a send. Commit before external work.
 5. Per row: renew the lease and confirm this attempt still owns the row, then decrypt recipient/payload,
    decode JSON, inject `lang` from payload language, render and call transport.
-6. On a returned transport call, record `sent`; handled row failures are retried or marked `failed`.
+6. On a returned transport call, record `sent` and clear `last_error` to an empty string; handled row failures
+   are retried or marked `failed` and store their error in `last_error`.
 
 ![Worker state boundaries](../assets/worker-lifecycle-diagram.svg)
 
@@ -248,7 +249,7 @@ effect:
 - **Lease renewal:** the repeat moves `updated_at` forward to the repeat's clock. The ownership read is
   only a read.
 - **`sent` write:** the repeat changes nothing. `sent_at` keeps the first recorded send time, including
-  when a lease expiry led to a second real send.
+  when a lease expiry led to a second real send. `last_error` is already empty.
 - **Retry/failed write:** the fenced repeat matches no row. Only on this repeat after a reconnect does the
   worker read the row back.
   - **Recorded:** the row counts as this attempt's outcome only when it holds the same status, attempt
