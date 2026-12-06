@@ -10,8 +10,13 @@ see [release preparation](docs/release-preparation.md) for qualification and pub
 ### Fixed
 - A job that failed temporarily and then sent successfully no longer keeps its old error text. The worker's `sent`
   write now sets `last_error` to an empty string (not `NULL`, so a `NOT NULL DEFAULT ''` column stays valid) and leaves
-  `attempts` unchanged. Contract: `last_error` holds the last error while a job is pending, retrying or `failed`, and is
-  empty once it is `sent`. The retry and permanent-failure writes are unchanged and the errors stay in the logs.
+  `attempts` unchanged. Contract: while a job is pending, retrying, `processing` or `failed`, `last_error` holds the
+  last error stored (a prior error may remain during processing or a retry until the job settles). The empty string is
+  written only when the updated worker successfully persists the `sent` outcome; if that write fails after the
+  transport succeeded, the row follows the existing lease contract and keeps its error until settled. Rows already
+  `sent` are not rewritten (no backfill, no schema change), and a fresh standalone row may hold `NULL`. The retry and
+  permanent-failure writes are unchanged; errors are also emitted through the supplied logger, which is not a
+  guarantee of log retention.
 
 <a id="140"></a>
 

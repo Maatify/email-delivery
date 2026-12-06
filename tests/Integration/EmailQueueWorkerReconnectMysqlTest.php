@@ -413,21 +413,22 @@ class EmailQueueWorkerReconnectMysqlTest extends IsolatedEmailMysqlTestCase
         self::assertSame([], $this->logger->contexts('error', 'Email job failed'));
     }
 
-    /** @return iterable<string, array{int, string}> */
+    /** @return iterable<string, array{int, string, string}> the newer outcome's exact stored last_error is the third value */
     public static function priorAttempts(): iterable
     {
-        yield 'retry write, newer attempt sent' => [0, "status = 'sent', sent_at = UTC_TIMESTAMP()"];
-        yield 'final failure write, newer attempt sent' => [3, "status = 'sent', sent_at = UTC_TIMESTAMP()"];
+        // The newer sent write clears an earlier error (the row starts with one below), exactly as the worker's sent write does.
+        yield 'retry write, newer attempt sent' => [0, "status = 'sent', last_error = '', sent_at = UTC_TIMESTAMP()", ''];
+        yield 'final failure write, newer attempt sent' => [3, "status = 'sent', last_error = '', sent_at = UTC_TIMESTAMP()", ''];
         // The newer attempt already holds the same status this stale attempt writes, under another attempt number.
-        yield 'retry write, newer attempt rescheduled' => [0, "status = 'pending', retry_after = UTC_TIMESTAMP(), last_error = 'newer'"];
-        yield 'final failure write, newer attempt failed' => [3, "status = 'failed', last_error = 'newer'"];
+        yield 'retry write, newer attempt rescheduled' => [0, "status = 'pending', retry_after = UTC_TIMESTAMP(), last_error = 'newer'", 'newer'];
+        yield 'final failure write, newer attempt failed' => [3, "status = 'failed', last_error = 'newer'", 'newer'];
     }
 
     #[DataProvider('priorAttempts')]
-    public function testAStaleAttemptCannotOverwriteTheOutcomeOfTheAttemptThatReclaimedItsRow(int $priorAttempts, string $newerOutcome): void
+    public function testAStaleAttemptCannotOverwriteTheOutcomeOfTheAttemptThatReclaimedItsRow(int $priorAttempts, string $newerOutcome, string $newerError): void
     {
         $job = $this->enqueue('key-1');
-        $this->pdo->exec("UPDATE cd_email_queue SET attempts = $priorAttempts WHERE id = $job");
+        $this->pdo->exec("UPDATE cd_email_queue SET attempts = $priorAttempts, last_error = 'earlier attempt error' WHERE id = $job");
         $this->transport->fail = true;
         $this->transport->duringSend = function () use ($job, $newerOutcome): void {
             // Another worker reclaimed the row after the lease and already recorded its own outcome.
@@ -440,6 +441,8 @@ class EmailQueueWorkerReconnectMysqlTest extends IsolatedEmailMysqlTestCase
         $row = $this->row($job);
         self::assertSame([$status[1] ?? '', (string) ($priorAttempts + 2)], [$row['status'], $row['attempts']], 'The newer attempt\'s outcome stands.');
         self::assertStringNotContainsString('smtp_transport_error', $row['last_error'], 'The stale failure never overwrote it.');
+        self::assertSame($newerError, $this->storedLastError($job), 'The newer outcome\'s exact last_error stands: a late failure never rewrites it.');
+        self::assertCount(1, $this->logger->contexts('error', 'Email job failed'), 'The late failure is still logged.');
         // The same status under another attempt number is not this attempt's outcome.
         self::assertSame([], $this->logger->contexts('info', 'Email job scheduled for retry'));
         self::assertSame([], $this->logger->contexts('warning', 'Email job permanently failed'));
@@ -457,6 +460,8 @@ class EmailQueueWorkerReconnectMysqlTest extends IsolatedEmailMysqlTestCase
                 $this->transport->fail = true;
                 $other->processBatch();
                 $this->transport->fail = false;
+                // The other attempt's failed retry stored an error; the stale success below must clear it.
+                self::assertSame('smtp_transport_error: Fixture SMTP failure; no network', $this->storedLastError($job));
             }
         };
 
@@ -466,7 +471,9 @@ class EmailQueueWorkerReconnectMysqlTest extends IsolatedEmailMysqlTestCase
         $this->worker(self::connection())->processBatch();
 
         self::assertSame(['sent', true], [$this->row($job)['status'], $this->row($job)['sent']]);
+        self::assertSame('', $this->storedLastError($job), 'The stale success cleared the newer failed attempt\'s error.');
         self::assertSame(2, $this->transport->calls, 'Two sends, not three.');
+        self::assertCount(1, $this->logger->contexts('error', 'Email job failed'), 'The failure stays in the log.');
     }
 
     public function testAStaleAttemptThatSentAfterItsRowWasSettledAtTheLimitRecordsSent(): void
@@ -479,6 +486,7 @@ class EmailQueueWorkerReconnectMysqlTest extends IsolatedEmailMysqlTestCase
                 // This last attempt outlasts the lease: another worker settles the row failed without a send.
                 $this->expireLease($job);
                 $other->processBatch();
+                self::assertSame('processing_lease_expired', $this->storedLastError($job), 'Settled failed with its error before the stale send.');
             }
         };
 
@@ -486,6 +494,7 @@ class EmailQueueWorkerReconnectMysqlTest extends IsolatedEmailMysqlTestCase
 
         self::assertCount(1, $this->logger->contexts('warning', 'Email job permanently failed'), 'The other worker settled it.');
         self::assertSame(['sent', '4', true], [$this->row($job)['status'], $this->row($job)['attempts'], $this->row($job)['sent']]);
+        self::assertSame('', $this->storedLastError($job), 'The stale success cleared the cap settlement\'s error.');
         self::assertSame(1, $this->transport->calls);
     }
 
@@ -909,6 +918,8 @@ class EmailQueueWorkerReconnectMysqlTest extends IsolatedEmailMysqlTestCase
     public function testASentWriteWhoseAcknowledgementIsLostKeepsTheFirstSentTime(): void
     {
         $job = $this->enqueue('key-1');
+        // An error from an earlier attempt: the sent write, and its repeat after the reconnect, leave it cleared.
+        $this->pdo->exec("UPDATE cd_email_queue SET last_error = 'smtp_transport_error: earlier attempt' WHERE id = $job");
         $faults = 0;
         $worker = $this->worker($this->lostAcknowledgementFactory("SET status = 'sent'", $faults));
 
@@ -920,6 +931,8 @@ class EmailQueueWorkerReconnectMysqlTest extends IsolatedEmailMysqlTestCase
         self::assertSame(1, $this->transport->calls);
         self::assertSame('sent', $this->row($job)['status']);
         self::assertSame('2030-01-01 12:00:00', $this->scalarOrNull("SELECT sent_at FROM cd_email_queue WHERE id = $job"), 'The repeat must not move sent_at.');
+        self::assertSame('', $this->storedLastError($job), 'Cleared to the empty string, not NULL, across the lost acknowledgement.');
+        self::assertSame('1', $this->row($job)['attempts'], 'attempts is the claim count only.');
         self::assertSame([], $this->logger->contexts('error', self::SENT_UNRECORDED));
     }
 
@@ -1930,6 +1943,16 @@ class EmailQueueWorkerReconnectMysqlTest extends IsolatedEmailMysqlTestCase
             $prefixed[$prefix . '_' . $column] = $value;
         }
         return $prefixed;
+    }
+
+    /** The raw stored last_error: NULL and '' are told apart (row() casts NULL to ''). */
+    private function storedLastError(int $id): ?string
+    {
+        $statement = $this->pdo->query("SELECT last_error FROM cd_email_queue WHERE id = $id");
+        self::assertNotFalse($statement);
+        $value = $statement->fetchColumn();
+        self::assertNotFalse($value, 'The row exists.');
+        return $value === null ? null : (string) $value;
     }
 
     private function scalarOrNull(string $sql): ?string
