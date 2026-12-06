@@ -433,10 +433,13 @@ final class EmailQueueWorker
         try {
             // Not fenced by attempt: the email went out, so `sent` wins even if another batch reclaimed or settled the row.
             // sent_at keeps the first recorded send: a repeat after a lost acknowledgement, or a second real send
-            // after a lease expiry, changes nothing.
+            // after a lease expiry, changes nothing. The same write sets last_error to an empty string (the column is NOT NULL
+            // in consumer schemas). If the UPDATE did not take effect nothing is cleared and a processing row follows its
+            // lease; if only its acknowledgement was lost the result is uncertain here, and a row that was updated is already
+            // cleared with the first sent_at kept. Earlier sent rows are not automatically backfilled. attempts stays.
             $this->withReconnect(static function (PDO $pdo) use ($table, $id, $clock): void {
                 $pdo->prepare(
-                    "UPDATE `$table` SET status = 'sent', sent_at = COALESCE(sent_at, $clock) WHERE id = :id"
+                    "UPDATE `$table` SET status = 'sent', last_error = '', sent_at = COALESCE(sent_at, $clock) WHERE id = :id"
                 )->execute(['id' => $id]);
             });
         } catch (Throwable $failure) {

@@ -400,6 +400,13 @@ final class ReleaseArtifactVerificationTest extends TestCase
             }
             file_put_contents($this->directory . '/' . $path, $content);
         }
+
+        // A candidate has allocated every change to its version: whatever the live file carries under Unreleased
+        // after publication (later fixes awaiting a release) is not part of the candidate state.
+        $changelogPath = $this->directory . '/CHANGELOG.md';
+        $changelog = preg_replace('/^(## \[Unreleased\]\n)\n*.*?(?=^<a id=|^## \[)/ms', "$1\n", (string) file_get_contents($changelogPath), 1);
+        self::assertIsString($changelog);
+        file_put_contents($changelogPath, $changelog);
     }
 
     /** @return array<string, list<array{string, string}>> live wording => the wording before publication */

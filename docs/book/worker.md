@@ -34,7 +34,10 @@ before anything is claimed. The worker never changes the mode. The worker's tran
    attempt are settled `failed` (`processing_lease_expired`) without a send. Commit before external work.
 5. Per row: renew the lease and confirm this attempt still owns the row, then decrypt recipient/payload,
    decode JSON, inject `lang` from payload language, render and call transport.
-6. On a returned transport call, record `sent`; handled row failures are retried or marked `failed`.
+6. On a returned transport call, record `sent` and, in the same UPDATE, set `last_error` to an empty string. If that
+   UPDATE did not take effect the prior error stays (see the lease contract below); if only its acknowledgement was
+   lost, the outcome is uncertain to the worker and a row that was updated is already cleared. Handled row
+   failures are retried or marked `failed` and store their error in `last_error`.
 
 ![Worker state boundaries](../assets/worker-lifecycle-diagram.svg)
 
@@ -248,7 +251,7 @@ effect:
 - **Lease renewal:** the repeat moves `updated_at` forward to the repeat's clock. The ownership read is
   only a read.
 - **`sent` write:** the repeat changes nothing. `sent_at` keeps the first recorded send time, including
-  when a lease expiry led to a second real send.
+  when a lease expiry led to a second real send. `last_error` stays empty.
 - **Retry/failed write:** the fenced repeat matches no row. Only on this repeat after a reconnect does the
   worker read the row back.
   - **Recorded:** the row counts as this attempt's outcome only when it holds the same status, attempt
@@ -277,8 +280,11 @@ underlying dependency messages, so protect/redact them rather than dumping raw e
 
 After a successful send, a failed `sent` write never writes `pending`/`failed` and never counts as a
 send failure. The worker logs `Email sent but status write failed` with `job_id`, `attempt` and
-`connection_lost`; that line is the record of the send. The row stays `processing` until its lease
-expires, then is sent again under the attempt cap or settled `failed` (`processing_lease_expired`) at it.
+`connection_lost`; that line is the record of the send. When that `sent` UPDATE did not take effect, the row stays
+`processing` until its lease expires, then is sent again under the attempt cap or settled `failed`
+(`processing_lease_expired`) at it, and its prior `last_error` is not cleared. When only the acknowledgement
+was lost (a 2013), the UPDATE may already have committed `sent` with `last_error` empty, so the exception alone does
+not tell the persisted state; a competing settlement may also have happened.
 
 - A connection still lost after one reconnect, or with no factory to reconnect, is rethrown. The batch
   stops so no further mail goes out while outcomes cannot be recorded; the rest of its claimed rows wait
