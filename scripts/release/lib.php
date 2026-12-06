@@ -340,9 +340,9 @@ function verifyIdentity(string $root, string $version): void
         ensure(str_contains($securityFacts, 'At publication update on ' . $publishedDate . ', the latest published version within the supported 1.x line is **'
             . $version . '**.'),
             'Live security policy must identify the latest published version.');
+        // The canonical statements above must be the only publication update: a second one, whatever its date or version, contradicts them.
         foreach (['README' => $readmeFacts, 'SECURITY' => $securityFacts] as $name => $facts) {
-            preg_match_all('/At publication update on (\d{4}-\d{2}-\d{2})/', $facts, $updates);
-            ensure(array_values(array_unique($updates[1])) === [$publishedDate], 'Live ' . $name . ' publication paragraphs must all carry the single actual publication date.');
+            ensure(substr_count($facts, 'At publication update') === 1, 'Live ' . $name . ' must carry exactly one publication update statement.');
         }
     }
     ensure(str_contains($readme, '## Public Runtime API'), 'Missing README API overview.');

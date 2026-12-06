@@ -113,7 +113,8 @@ immutable qualification snapshot in the release artifact. Reconcile current-sour
 available-state accurate in `SECURITY_AUDIT.md`, `docs/README.md`,
 `docs/ADR-013-PHPMailer-Security-Floor.md`, `docs/ADR-014-Transport-Host-Identity.md`,
 `docs/book/transport.md`, `docs/how-to/configure-smtp.md`, `docs/reference/PACKAGE_REFERENCE.md`,
-`docs/upgrade.md`, this guide and `docs/releases/1.4.0-notes.md`, and add a publication record. Convert the draft notes
+`docs/upgrade.md`, this guide and `docs/releases/1.4.0-notes.md`, and add a publication record. This list is what 1.4.0 needed, not
+an exhaustive one: also search the whole tree, as that reconciliation did, for every page the publication made false. Convert the draft notes
 to the published release notes. Keep `docs/releases/1.4.0-review.md` as a historical preparation snapshot. Re-run
 documentation, example, CI and published-artifact verification after that reconciliation. In the published state
 `check:artifact` also fails when a guide, chapter, example or the current release's own notes or publication record says of itself
