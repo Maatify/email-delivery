@@ -94,6 +94,55 @@ function verifyMarkdownFences(string $markdown, string $path = 'Markdown'): void
     }
 }
 
+/** Prose of a distributed consumer file (Markdown, text, example PHP, documentation SVG) with whitespace collapsed; null for other files. */
+function consumerProse(string $root, string $path): ?string
+{
+    $extension = strtolower(pathinfo($path, PATHINFO_EXTENSION));
+    if (!in_array($extension, ['md', 'txt'], true)
+        && !($extension === 'php' && str_starts_with($path, 'examples/'))
+        && !($extension === 'svg' && str_starts_with($path, 'docs/assets/'))) {
+        return null;
+    }
+    $content = read($root . '/' . $path);
+    if ($extension === 'svg') {
+        $content = html_entity_decode(strip_tags($content), ENT_QUOTES | ENT_XML1, 'UTF-8');
+    }
+    $content = preg_replace('/\s+/u', ' ', $content);
+    ensure(is_string($content), 'Cannot normalize publication facts in ' . $path . '.');
+    return $content;
+}
+
+/**
+ * Once a version is published, no consumer text may still present an earlier release as the one it describes.
+ * The release records (docs/releases) and the changelog are historical and are not inspected.
+ */
+function verifyCurrentReleaseClaims(string $root, string $version): void
+{
+    $claim = '/\b(?:describes?|targets?|follows)\s+(?:the\s+)?(?:released\s+)?(?:version\s+)?(\d+\.\d+\.\d+)\b'
+        . '|\bcurrent architecture of the released (\d+\.\d+\.\d+)\b'
+        . '|\bpart of the current (\d+\.\d+\.\d+)\b/i';
+    foreach (requiredFiles($root) as $path) {
+        if ($path === 'CHANGELOG.md' || str_starts_with($path, 'docs/releases/')) {
+            continue;
+        }
+        $content = consumerProse($root, $path);
+        if ($content === null) {
+            continue;
+        }
+        // Reduce Markdown to its words: a link keeps its text, emphasis and code marks go.
+        $content = preg_replace(['/\[([^\]]*)\]\([^)]*\)/', '/[*`]/'], ['$1', ''], $content);
+        ensure(is_string($content), 'Cannot normalize current-release claims in ' . $path . '.');
+        if (preg_match_all($claim, $content, $matches, PREG_SET_ORDER) === false) {
+            throw new RuntimeException('Cannot inspect current-release claims in ' . $path . '.');
+        }
+        foreach ($matches as $match) {
+            // Exactly one of the three alternatives captured a version; the others are empty or absent.
+            $named = ($match[1] ?? '') . ($match[2] ?? '') . ($match[3] ?? '');
+            ensure($named === $version, 'Stale current-release claim in ' . $path . ': ' . $match[0] . ' (the published release is ' . $version . ').');
+        }
+    }
+}
+
 /** Reject live release-state claims in distributed consumer text unless their time boundary is explicit. */
 function verifyPublicationClaimsAreTemporal(string $root): void
 {
@@ -105,18 +154,10 @@ function verifyPublicationClaimsAreTemporal(string $root): void
         . '|\b(?:current|currently)\b.{0,40}\bpublished\b/i';
 
     foreach (requiredFiles($root) as $path) {
-        $extension = strtolower(pathinfo($path, PATHINFO_EXTENSION));
-        if (!in_array($extension, ['md', 'txt'], true)
-            && !($extension === 'php' && str_starts_with($path, 'examples/'))
-            && !($extension === 'svg' && str_starts_with($path, 'docs/assets/'))) {
+        $content = consumerProse($root, $path);
+        if ($content === null) {
             continue;
         }
-        $content = read($root . '/' . $path);
-        if ($extension === 'svg') {
-            $content = html_entity_decode(strip_tags($content), ENT_QUOTES | ENT_XML1, 'UTF-8');
-        }
-        $content = preg_replace('/\s+/u', ' ', $content);
-        ensure(is_string($content), 'Cannot normalize publication facts in ' . $path . '.');
         $sentences = preg_split('/(?<=[.!?])\s+/', $content);
         ensure(is_array($sentences), 'Cannot inspect publication facts in ' . $path . '.');
         foreach ($sentences as $sentence) {
@@ -300,6 +341,9 @@ function verifyIdentity(string $root, string $version): void
     }
     ensure(str_contains($security, '**' . $version . '**') && str_contains($security, '| 1.x'), 'Security identity/support is inconsistent.');
     verifyPublicationClaimsAreTemporal($root);
+    if ($published) {
+        verifyCurrentReleaseClaims($root, $version);
+    }
     ensure(str_contains($security, 'security@maatify.dev'), 'Security lifecycle/reporting mismatch.');
     foreach (['docs/guides/USAGE_GUIDE.md', 'docs/reference/PACKAGE_REFERENCE.md', 'examples/README.md', 'llms.txt', 'CONTRIBUTING.md', 'CODE_OF_CONDUCT.md', 'LICENSE'] as $file) {
         ensure(is_file($root . '/' . $file), 'Required consumer file missing: ' . $file);

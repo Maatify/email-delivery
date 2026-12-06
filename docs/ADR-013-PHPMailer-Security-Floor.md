@@ -13,7 +13,7 @@ records those decisions; release authorization was a separate decision. The deci
 
 ## Context
 
-Published 1.3.0 and `main` declared `phpmailer/phpmailer` `^6.9 || ^7.0`. On 2026-12-04 PHPMailer published 7.4.0,
+When this decision was taken, published 1.3.0 and `main` declared `phpmailer/phpmailer` `^6.9 || ^7.0`. On 2026-12-04 PHPMailer published 7.4.0,
 a security release that fixes eight advisories, followed the same day by 7.4.1.
 
 - Sources: the [7.4.0 release notes](https://github.com/PHPMailer/PHPMailer/releases/tag/v7.4.0) and the eight

@@ -122,9 +122,9 @@ are in the [worker book](book/worker.md#index-for-scoped-batches-optional-006).
 
 ## PHPMailer 7 — 1.3.0
 
-The package accepts `phpmailer/phpmailer` `^6.9 || ^7.0`, so an application can keep PHPMailer 6.9+ or move
-to 7. Nothing in the application changes. CI runs the suite, including a real SMTP send to an isolated test
-server, on PHPMailer 6.9.0 and on the latest 7.x.
+Published 1.3.0 accepts `phpmailer/phpmailer` `^6.9 || ^7.0`, so an application on 1.3.0 can keep PHPMailer 6.9+ or move
+to 7. Nothing in the application changes. Its CI ran the suite, including a real SMTP send to an isolated test
+server, on PHPMailer 6.9.0 and on the latest 7.x. Version 1.4.0 narrows this range: see the next section.
 
 <a id="phpmailer-741-or-later"></a>
 

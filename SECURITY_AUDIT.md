@@ -33,7 +33,7 @@ identities or make another job with a reused ID appear sent. See the [API refere
 ## Delivery and transport limits
 
 Row locks serialize claiming pending jobs; the worker commits `processing` before SMTP. Locks do not
-provide exactly-once external delivery. The published [1.3.0 release](https://github.com/Maatify/email-delivery/releases/tag/v1.3.0) adds recovery: a `processing`
+provide exactly-once external delivery. The published [1.3.0 release](https://github.com/Maatify/email-delivery/releases/tag/v1.3.0) added recovery, which 1.4.0 keeps: a `processing`
 row whose lease expires is claimed again and may be sent twice (at-least-once); published 1.2.0 does
 not include this behavior. See [ADR-012](docs/ADR-012-Worker-Connection-Recovery-And-Processing-Lease.md).
 SMTP timeout can be ambiguous, and retrying a transport may send again.

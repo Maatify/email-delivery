@@ -100,13 +100,13 @@ final class ReleaseArtifactVerificationTest extends TestCase
         yield 'README latest release' => ['README.md', 'latest externally published version **at qualification**', 'latest externally published version currently'];
         yield 'security latest release' => ['SECURITY.md', 'At qualification, version **1.3.0** was the latest **published**', 'Version **1.3.0** is the latest **published**'];
         yield 'release notes status' => ['docs/releases/1.4.0-notes.md', 'at qualification, target 1.4.0 was **unpublished**', 'target 1.4.0 is **unpublished**'];
-        yield 'prepared source claim, target' => ['examples/README.md', 'target 1.3.0. Worker reconnect', 'follow the prepared 1.4.0 source. Worker reconnect'];
-        yield 'prepared source claim, previous version' => ['examples/README.md', 'target 1.3.0. Worker reconnect', 'follow the prepared 1.3.0 source. Worker reconnect'];
-        yield 'prepared source claim, older version' => ['examples/README.md', 'target 1.3.0. Worker reconnect', 'follow the prepared 1.2.0 source. Worker reconnect'];
-        yield 'example source publication claim, target' => ['examples/worker-runner.php', 'This example follows 1.3.0;', 'This example follows the unpublished 1.4.0 candidate;'];
-        yield 'example source publication claim, previous version' => ['examples/worker-runner.php', 'This example follows 1.3.0;', 'This example follows the unpublished 1.3.0 candidate;'];
-        yield 'SVG candidate label, target' => ['docs/assets/architecture-diagram.svg', '1.3.0 reclaims expired processing leases.', '1.4.0 candidate reclaims expired leases.'];
-        yield 'SVG candidate label, previous version' => ['docs/assets/architecture-diagram.svg', '1.3.0 reclaims expired processing leases.', '1.3.0 candidate reclaims expired leases.'];
+        yield 'prepared source claim, target' => ['examples/README.md', 'target 1.4.0. Worker reconnect', 'follow the prepared 1.4.0 source. Worker reconnect'];
+        yield 'prepared source claim, previous version' => ['examples/README.md', 'target 1.4.0. Worker reconnect', 'follow the prepared 1.3.0 source. Worker reconnect'];
+        yield 'prepared source claim, older version' => ['examples/README.md', 'target 1.4.0. Worker reconnect', 'follow the prepared 1.2.0 source. Worker reconnect'];
+        yield 'example source publication claim, target' => ['examples/worker-runner.php', 'This example follows 1.4.0,', 'This example follows the unpublished 1.4.0 candidate,'];
+        yield 'example source publication claim, previous version' => ['examples/worker-runner.php', 'This example follows 1.4.0,', 'This example follows the unpublished 1.3.0 candidate,'];
+        yield 'SVG candidate label, target' => ['docs/assets/architecture-diagram.svg', 'Releases since 1.3.0 reclaim expired processing leases.', '1.4.0 candidate reclaims expired leases.'];
+        yield 'SVG candidate label, previous version' => ['docs/assets/architecture-diagram.svg', 'Releases since 1.3.0 reclaim expired processing leases.', '1.3.0 candidate reclaims expired leases.'];
     }
 
     #[DataProvider('unqualifiedPublicationClaims')]
@@ -274,6 +274,40 @@ final class ReleaseArtifactVerificationTest extends TestCase
         verifyIdentity($this->directory, '1.4.0');
     }
 
+    /** @return iterable<string, array{string, string, string}> */
+    public static function staleCurrentReleaseClaims(): iterable
+    {
+        yield 'usage guide' => ['docs/guides/USAGE_GUIDE.md', 'describes the released 1.4.0 package', 'describes the released 1.3.0 package'];
+        yield 'worker book chapter' => ['docs/book/worker.md', 'describes the released 1.4.0 worker', 'describes the released 1.3.0 worker'];
+        yield 'architecture chapter' => ['docs/book/architecture.md', 'current architecture of the released 1.4.0 package', 'current architecture of the released 1.3.0 package'];
+        yield 'package reference' => ['docs/reference/PACKAGE_REFERENCE.md', 'It describes the released **1.4.0** contract', 'It describes the released **1.3.0** contract'];
+        yield 'documentation map' => ['docs/README.md', 'This documentation describes the [1.4.0 release]', 'This documentation describes the [1.3.0 release]'];
+        yield 'keyed reference' => ['docs/reference/idempotency.md', "remains part of the current\n[1.4.0 release]", "remains part of the current\n[1.3.0 release]"];
+        yield 'examples index' => ['examples/README.md', 'These examples target 1.4.0.', 'These examples target 1.3.0.'];
+        yield 'example source' => ['examples/worker-runner.php', 'This example follows 1.4.0,', 'This example follows 1.3.0,'];
+    }
+
+    #[DataProvider('staleCurrentReleaseClaims')]
+    public function testPublishedSourceCannotPresentAnEarlierReleaseAsTheCurrentOne(string $path, string $before, string $after): void
+    {
+        $content = (string) file_get_contents($this->directory . '/' . $path);
+        self::assertStringContainsString($before, $content, 'Mutation must hit the real current-release claim.');
+        file_put_contents($this->directory . '/' . $path, str_replace($before, $after, $content));
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('Stale current-release claim in ' . $path);
+        verifyIdentity($this->directory, '1.4.0');
+    }
+
+    public function testReleaseRecordsAndTheChangelogMayStillDescribeEarlierReleases(): void
+    {
+        foreach (['docs/releases/1.4.0-notes.md', 'CHANGELOG.md'] as $path) {
+            $file = $this->directory . '/' . $path;
+            file_put_contents($file, (string) file_get_contents($file) . "\nThis guide describes the released 1.3.0 package.\n");
+        }
+        verifyIdentity($this->directory, '1.4.0');
+        $this->addToAssertionCount(1);
+    }
+
     public function testUnpublishedCandidateStateStillPassesAsPositiveControl(): void
     {
         $this->makeCandidateFixture();
@@ -309,6 +343,12 @@ final class ReleaseArtifactVerificationTest extends TestCase
         $target['publication_state_in_this_snapshot'] = 'unpublished';
         unset($target['published_at'], $target['qualified_sha'], $target['publication_evidence_url']);
         file_put_contents($targetPath, json_encode($target, JSON_THROW_ON_ERROR | JSON_PRETTY_PRINT));
+
+        $readmePath = $this->directory . '/README.md';
+        $readme = (string) file_get_contents($readmePath);
+        $published = '`composer require maatify/email-delivery:1.3.0` until 1.4.0 was published; the command above supersedes it.';
+        self::assertStringContainsString($published, $readme, 'The README must be in the published state.');
+        file_put_contents($readmePath, str_replace($published, '`composer require maatify/email-delivery:1.3.0`; use the exact 1.4.0 command above when 1.4.0 is available from Packagist.', $readme));
 
         $changelogPath = $this->directory . '/CHANGELOG.md';
         $changelog = (string) file_get_contents($changelogPath);

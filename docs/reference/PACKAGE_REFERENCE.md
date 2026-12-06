@@ -12,19 +12,19 @@ are linked rather than redefined here. Guides/examples explain use and do not cr
 
 ## Runtime requirements and boundaries
 
-PHP ^8.2, JSON and PDO are declared requirements. In 1.3.0, `maatify/crypto`, Twig,
-PHPMailer (`^6.9 || ^7.0`), PSR logging and `symfony/polyfill-mbstring` are production dependencies;
+PHP ^8.2, JSON and PDO are declared requirements. In 1.4.0, `maatify/crypto`, Twig,
+PHPMailer (`^7.4.1`), PSR logging and `symfony/polyfill-mbstring` are production dependencies;
 inject instances rather than relying on a framework or environment loader. Published 1.2.0 requires
-PHPMailer `^6.9` and does not directly require the polyfill. The broadened PHPMailer constraint and
-direct polyfill requirement are not included in 1.2.0. Version 1.4.0 narrows PHPMailer to `^7.4.1`
+PHPMailer `^6.9` and does not directly require the polyfill; the direct polyfill requirement is not included in 1.2.0.
+Published 1.3.0 accepts PHPMailer `^6.9 || ^7.0`. Version 1.4.0 narrows PHPMailer to `^7.4.1`
 ([ADR-013](../ADR-013-PHPMailer-Security-Floor.md), accepted by the owner); PHPMailer 6.x has no
 release with its December 2026 security fixes.
 SQL adapters use MySQL/MariaDB/PDO MySQL and package schema. SQLite appears only in legacy tests.
 The application owns email intent, authentication/authorization, PDO/keys, template files, SMTP policy,
 process supervision, log redaction, schema migration and synthetic cleanup scheduling.
 
-Queue acceptance does not establish SMTP/mailbox delivery or exactly-once external effects; the 1.3.0
-worker retries interrupted `processing` jobs at-least-once. Synthetic recording does not establish
+Queue acceptance does not establish SMTP/mailbox delivery or exactly-once external effects; since 1.3.0
+the worker retries interrupted `processing` jobs at-least-once. Synthetic recording does not establish
 real acceptance, HTTP timing equivalence or complete prevention of account enumeration. There is no HTTP
 endpoint or built-in daemon.
 
