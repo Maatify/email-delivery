@@ -131,7 +131,8 @@ sent again; at the cap it is settled `failed` with `processing_lease_expired`. T
 locks only its candidates, by primary key. A repeat after a lost
 acknowledgement keeps the first `sent_at` and `retry_after`. `last_error` holds the last stored error (a prior
 error may remain while a job is pending, processing or `failed`); the `sent` write sets it to an empty string when
-it is persisted and leaves `attempts` unchanged. Previously `sent` rows are not backfilled, and the error is also
+it takes effect and leaves `attempts` unchanged (after a lost acknowledgement the outcome is uncertain to the worker; a
+row that was updated is already cleared). Previously `sent` rows are not automatically backfilled, and the error is also
 logged through the supplied logger (retention is not guaranteed). Retry/failed writes are
 fenced by attempt; the `sent` write is not. A failed `sent` write never writes pending/failed: it is
 logged (`Email sent but status write failed`) and the row is left to its lease. For every outcome write,

@@ -12,9 +12,10 @@ see [release preparation](docs/release-preparation.md) for qualification and pub
   write now sets `last_error` to an empty string (not `NULL`, so a `NOT NULL DEFAULT ''` column stays valid) and leaves
   `attempts` unchanged. Contract: while a job is pending, retrying, `processing` or `failed`, `last_error` holds the
   last error stored (a prior error may remain during processing or a retry until the job settles). The empty string is
-  written only when the updated worker successfully persists the `sent` outcome; if that write fails after the
-  transport succeeded, the row follows the existing lease contract and keeps its error until settled. Rows already
-  `sent` are not rewritten (no backfill, no schema change), and a fresh standalone row may hold `NULL`. The retry and
+  written by the `sent` UPDATE itself. If that UPDATE did not take effect, the prior error is not cleared and a row
+  still `processing` follows its lease. If only its acknowledgement was lost, the worker cannot tell whether the row
+  was updated: when it was, `last_error` is already empty and the first `sent_at` is kept. There is no automatic
+  backfill of previously `sent` rows and no schema change, and a fresh standalone row may hold `NULL`. The retry and
   permanent-failure writes are unchanged; errors are also emitted through the supplied logger, which is not a
   guarantee of log retention.
 
