@@ -3,8 +3,8 @@
 **Status:** ACCEPTED FOR 1.4.0. The owner accepted this ADR on 2026-12-05, including dropping PHPMailer 6.x for
 consumers (it changes a runtime dependency range). The owner also decided on 2026-12-05 that the release carrying it is
 1.4.0 (a minor release: the dependency contract narrows while the PHP requirement and the public API do not). This
-records those decisions; release authorization is a separate decision that this ADR does not make, and it does not
-authorize a tag, a release or publication.
+records those decisions; release authorization was a separate decision. The decision shipped in
+[v1.4.0](releases/1.4.0-publication.md) on 2026-12-05.
 
 **Date:** 2026-12-05
 
@@ -13,7 +13,7 @@ authorize a tag, a release or publication.
 
 ## Context
 
-Published 1.3.0 and `main` declared `phpmailer/phpmailer` `^6.9 || ^7.0`. On 2026-12-04 PHPMailer published 7.4.0,
+When this decision was taken, published 1.3.0 and `main` declared `phpmailer/phpmailer` `^6.9 || ^7.0`. On 2026-12-04 PHPMailer published 7.4.0,
 a security release that fixes eight advisories, followed the same day by 7.4.1.
 
 - Sources: the [7.4.0 release notes](https://github.com/PHPMailer/PHPMailer/releases/tag/v7.4.0) and the eight

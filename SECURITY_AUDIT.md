@@ -33,7 +33,7 @@ identities or make another job with a reused ID appear sent. See the [API refere
 ## Delivery and transport limits
 
 Row locks serialize claiming pending jobs; the worker commits `processing` before SMTP. Locks do not
-provide exactly-once external delivery. The published [1.3.0 release](https://github.com/Maatify/email-delivery/releases/tag/v1.3.0) adds recovery: a `processing`
+provide exactly-once external delivery. The published [1.3.0 release](https://github.com/Maatify/email-delivery/releases/tag/v1.3.0) added recovery, which 1.4.0 keeps: a `processing`
 row whose lease expires is claimed again and may be sent twice (at-least-once); published 1.2.0 does
 not include this behavior. See [ADR-012](docs/ADR-012-Worker-Connection-Recovery-And-Processing-Lease.md).
 SMTP timeout can be ambiguous, and retrying a transport may send again.
@@ -42,12 +42,12 @@ SMTP timeout can be ambiguous, and retrying a transport may send again.
 arbitrary HTML body data itself or add a plain-text alternative. Use trusted templates and appropriate
 Twig escaping. Explicit `tls` selects STARTTLS and `ssl` selects SMTPS; the configuration default is null,
 and other values disable AutoTLS. Choose transport encryption explicitly; the DTO does not enforce a
-mandatory-encryption policy. Keep debug output restricted because SMTP diagnostics may expose data. The 1.4.0 release target requires PHPMailer `^7.4.1`,
+mandatory-encryption policy. Keep debug output restricted because SMTP diagnostics may expose data. Published 1.4.0 requires PHPMailer `^7.4.1`,
 the first release whose artifact, tag and version string are consistent and that carries every upstream fix of
 December 2026; PHPMailer 6.x has no such release. See the [transport book](docs/book/transport.md#phpmailer-741-or-later).
 By default PHPMailer names the SMTP client from `SERVER_NAME` or the machine's own name, and the transport leaves that
 unchanged, so that name can appear in the generated `Message-ID` and in `EHLO`. The optional
-`EmailTransportConfigDTO::$hostname`, added in the 1.4.0 release target, replaces it in both places and is recommended
+`EmailTransportConfigDTO::$hostname`, added in the published 1.4.0 release, replaces it in both places and is recommended
 (see [ADR-014](docs/ADR-014-Transport-Host-Identity.md)). It does not make that name acceptable to a relay or a receiver: the
 name is also an identity they may check, which the library neither evaluates nor publishes (see the
 [transport book](docs/book/transport.md#host-identity)).

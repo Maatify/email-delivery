@@ -1,9 +1,9 @@
 # Schema installation and upgrade
 
-[Documentation](README.md) · [API contract](reference/idempotency.md) · [Release preparation](release-preparation.md) · [1.3.0 publication record](releases/1.3.0-publication.md)
+[Documentation](README.md) · [API contract](reference/idempotency.md) · [Release preparation](release-preparation.md) · [1.4.0 publication record](releases/1.4.0-publication.md) · [1.3.0 publication record](releases/1.3.0-publication.md)
 
-These instructions cover fresh installs and upgrades to the released 1.3.0 package (published 2026-11-23) and, in the sections
-marked as such, the 1.4.0 release target.
+These instructions cover fresh installs and upgrades to the released 1.4.0 package (published 2026-12-05) and, in the sections
+marked as such, the earlier 1.3.0 package (published 2026-11-23).
 
 Apply the package-owned MySQL/MariaDB SQL before adopting keyed enqueue. The package does not
 run migrations, silently ALTER incompatible tables, backfill identities or deduplicate old content.
@@ -122,15 +122,15 @@ are in the [worker book](book/worker.md#index-for-scoped-batches-optional-006).
 
 ## PHPMailer 7 — 1.3.0
 
-The package accepts `phpmailer/phpmailer` `^6.9 || ^7.0`, so an application can keep PHPMailer 6.9+ or move
-to 7. Nothing in the application changes. CI runs the suite, including a real SMTP send to an isolated test
-server, on PHPMailer 6.9.0 and on the latest 7.x.
+Published 1.3.0 accepts `phpmailer/phpmailer` `^6.9 || ^7.0`, so an application on 1.3.0 can keep PHPMailer 6.9+ or move
+to 7. Nothing in the application changes. Its CI ran the suite, including a real SMTP send to an isolated test
+server, on PHPMailer 6.9.0 and on the latest 7.x. Version 1.4.0 narrows this range: see the next section.
 
 <a id="phpmailer-741-or-later"></a>
 
-## PHPMailer 7.4.1 or later — 1.4.0 release target
+## PHPMailer 7.4.1 or later — 1.4.0
 
-The 1.4.0 release target accepts only `phpmailer/phpmailer` `^7.4.1` ([ADR-013](ADR-013-PHPMailer-Security-Floor.md), accepted
+Version 1.4.0 accepts only `phpmailer/phpmailer` `^7.4.1` ([ADR-013](ADR-013-PHPMailer-Security-Floor.md), accepted
 by the owner). PHPMailer 6.x and 7.0.0–7.3.0 are affected by upstream security advisories and 7.4.0 is the first
 release that fixes them (see the [transport book](book/transport.md#phpmailer-741-or-later)). The floor is 7.4.1
 rather than 7.4.0 only because 7.4.0 reports itself as 7.3.0 and its git tag was moved after Packagist indexed it;
@@ -140,7 +140,7 @@ PHPMailer 6.x (for example `^6.9`) gets a Composer conflict and stays on the ver
 `composer require phpmailer/phpmailer:^7.4.1`, then `composer audit`. The application's own PHPMailer calls are not part of
 this package's contract; read PHPMailer's 7.x upgrade notes if it uses PHPMailer directly.
 
-## Message-ID domain and EHLO name — 1.4.0 release target
+## Message-ID domain and EHLO name — 1.4.0
 
 No SQL change, and no change unless you opt in. Upgrading leaves the SMTP transport's choice of name as it was: the
 generated `Message-ID` domain and the `EHLO`/`HELO` name stay PHPMailer's own choice, `SERVER_NAME` or the machine's own name.

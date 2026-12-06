@@ -1,26 +1,26 @@
 # Release 1.4.0 preparation and verification
 
-[Documentation](README.md) · [Package Reference](reference/PACKAGE_REFERENCE.md) · [Target changelog](../CHANGELOG.md#140)
+[Documentation](README.md) · [Package Reference](reference/PACKAGE_REFERENCE.md) · [1.4.0 changelog](../CHANGELOG.md#140)
 
-Version 1.4.0 is the Stable 1.x release target prepared in this source. The latest published release **at qualification**
-is [1.3.0](releases/1.3.0-publication.md): its immutable tag and publication record contain the qualified SHA and publication
-evidence. The immutable 1.2.0 artifact and its [publication record](releases/1.2.0-publication.md) remain historical evidence.
-This guide retains the preparation, qualification and verification procedures; it does not authorize a
-tag, GitHub Release, Packagist publication, or production migration.
+Version 1.4.0 is the Stable 1.x release published on 2026-12-05. Its immutable tag and [publication record](releases/1.4.0-publication.md)
+contain the qualified SHA and publication evidence. The immutable 1.3.0 artifact and [publication record](releases/1.3.0-publication.md),
+and the 1.2.0 artifact and [publication record](releases/1.2.0-publication.md), remain historical evidence. This guide retains the
+preparation, qualification and verification procedures; it does not authorize a future tag, GitHub Release, Packagist
+publication, or production migration.
 
 ## Candidate content
 
-`release-target.json`, VERSION, README identity/install boundary, undated 1.4.0 CHANGELOG allocation and
-SECURITY lifecycle wording must identify the same target. The observed baseline at qualification is 1.3.0.
-The 1.4.0 target's main changes are the PHPMailer `^7.4.1` security floor and the opt-in SMTP transport
-`hostname`, with the associated CI, test and documentation work; it has no SQL change.
+For a candidate, `release-target.json`, VERSION, README identity/install boundary, undated CHANGELOG allocation and
+SECURITY lifecycle wording must identify the same target. For 1.4.0 the observed baseline at qualification was 1.3.0, and its
+main changes were the PHPMailer `^7.4.1` security floor and the opt-in SMTP transport `hostname`, with the associated CI,
+test and documentation work; it had no SQL change.
 Review the [1.4.0 semantic review](releases/1.4.0-review.md), [curated release notes](releases/1.4.0-notes.md),
 [schema adoption](upgrade.md), real receipt/key retention, legacy/keyed clocks, synthetic isolation/retention,
 and delivery/retry limits. The 1.3.0 and 1.2.0 publication records and release notes remain unchanged. No production
 SQL or SMTP is run by preparation tooling.
 
 Version 1.4.0 facts must not be attributed to the installed 1.3.0 package. In particular, the PHPMailer `^7.4.1`
-range and the `hostname` setting belong to the 1.4.0 target; published 1.3.0 accepts `^6.9 || ^7.0` and has no
+range and the `hostname` setting belong to 1.4.0 and later; published 1.3.0 accepts `^6.9 || ^7.0` and has no
 `hostname`, and published 1.2.0 requires PHPMailer `^6.9`.
 
 ## Local commands and CI parity
@@ -69,7 +69,7 @@ alongside it.
 1. Keep all release preparation work on a topic branch and submit it through a PR. Do not commit
    release-preparation changes directly on `main`.
 2. The owner reviews and merges the preparation PR; workflows do not create a tag or release.
-3. Record the actual approved main commit as the release candidate SHA for 1.4.0.
+3. Record the actual approved main commit as the release candidate SHA.
 4. Require Full Applicable CI **and** Release Artifact Verification from the same workflow SHA. Both feed
    `CI Gate`; PR merge-ref/branch results do not qualify a later main commit.
 5. Review semantic claims, current distribution state and retained evidence. Automated string/structure
@@ -77,17 +77,18 @@ alongside it.
 6. Only after both gates and review pass on that exact main SHA does it become release-qualified. Any later
    commit intended for the same release needs qualification again.
 7. Obtain separate owner authorization for tag/release/publication and use exactly that SHA. Do not move
-   an existing tag. Use [curated 1.4.0 notes](releases/1.4.0-notes.md), not a PR-body dump.
+   an existing tag. Use curated release notes (for 1.4.0, [these](releases/1.4.0-notes.md)), not a PR-body dump.
 
 ## Post-publication verification
 
 After an independently authorized release becomes externally available, run the maintained local
-command using its full release-qualified SHA. For 1.4.0, run it with the exact version and the release-qualified SHA of
-that release. For 1.3.0, the exact command was:
+command using its full release-qualified SHA. For 1.4.0, the exact command was:
 
 ```bash
-composer verify:published -- --version=1.3.0 --sha=f72addfaff7da1813e2b1005bf706713512e375b
+composer verify:published -- --version=1.4.0 --sha=72934953316cb64d2494a90a7b7225ad617124ac
 ```
+
+For 1.3.0, it was `composer verify:published -- --version=1.3.0 --sha=f72addfaff7da1813e2b1005bf706713512e375b`.
 
 The equivalent manual workflow is `published-artifact.yml`; its inputs are the exact version and SHA.
 It does not publish. The script creates a fresh external Composer project with controlled environment,
@@ -97,10 +98,11 @@ installed metadata. It rejects source fallback and mismatched source/dist refere
 and compares every installed file against an independent Git export of the qualified SHA. Extra/missing
 files or bytes fail. No source-only delivery exception is selected for this package.
 
-For 1.3.0, Published Artifact Verification **PASS**: Composer observed `dist` mode, source and dist
-references matched the qualified SHA, and 104 installed files matched an independent Git export byte for byte.
-The exact command exited 0 with Composer 2.10.2 and PHP 8.5.13. See the [publication record](releases/1.3.0-publication.md)
-and attached [verification report](https://github.com/Maatify/email-delivery/releases/download/v1.3.0/publication-verification.json).
+For 1.4.0, Published Artifact Verification **PASS**: Composer observed `dist` mode, source and dist
+references matched the qualified SHA, and 110 installed files matched an independent Git export byte for byte.
+The exact command exited 0 with Composer 2.10.2 and PHP 8.5.13. See the [publication record](releases/1.4.0-publication.md)
+and attached [verification report](https://github.com/Maatify/email-delivery/releases/download/v1.4.0/publication-verification.json).
+For 1.3.0 the same check passed with 104 installed files; see its [publication record](releases/1.3.0-publication.md).
 A local archive install or runtime harness does not substitute for this external integrity evidence.
 
 After publication, reconcile the **full live-document state** on a follow-up documentation change. For each release,
@@ -111,7 +113,12 @@ immutable qualification snapshot in the release artifact. Reconcile current-sour
 available-state accurate in `SECURITY_AUDIT.md`, `docs/README.md`,
 `docs/ADR-013-PHPMailer-Security-Floor.md`, `docs/ADR-014-Transport-Host-Identity.md`,
 `docs/book/transport.md`, `docs/how-to/configure-smtp.md`, `docs/reference/PACKAGE_REFERENCE.md`,
-`docs/upgrade.md`, this guide and `docs/releases/1.4.0-notes.md`, and add a publication record. Convert the draft notes
+`docs/upgrade.md`, this guide and `docs/releases/1.4.0-notes.md`, and add a publication record. This list is what 1.4.0 needed, not
+an exhaustive one: also search the whole tree, as that reconciliation did, for every page the publication made false. Convert the draft notes
 to the published release notes. Keep `docs/releases/1.4.0-review.md` as a historical preparation snapshot. Re-run
-documentation, example, CI and published-artifact verification after that reconciliation. Do not rewrite the immutable
-release artifact; any tracked correction to it needs a new version.
+documentation, example, CI and published-artifact verification after that reconciliation. In the published state
+`check:artifact` also fails when a guide, chapter, example or the current release's own notes or publication record says of itself
+that it describes, targets or follows an earlier release instead of the published one. It is a narrow wording check, not a
+semantic one: third-person history, the changelog, preparation review snapshots and the records of earlier releases are not
+inspected. Do not
+rewrite the immutable release artifact; any tracked correction to it needs a new version.

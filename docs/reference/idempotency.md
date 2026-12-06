@@ -3,7 +3,7 @@
 [Documentation](../README.md) · [Upgrade](../upgrade.md) · [Typed examples](../examples/README.md)
 
 This additive API is available starting with [1.2.0](../../CHANGELOG.md#120) and remains part of the current
-[1.3.0 release](../releases/1.3.0-publication.md). Legacy `enqueue(): void` deliberately continues to insert
+[1.4.0 release](../releases/1.4.0-publication.md). Legacy `enqueue(): void` deliberately continues to insert
 on each call. There is no content-only deduplication or backfill of legacy jobs.
 
 ## Ports and construction
@@ -125,6 +125,6 @@ recreating the job. Missing is never inferred sent or unaccepted.
 
 The guarantee is one accepted/enqueued job for an explicit request identity under this retention
 contract. It does not guarantee exactly-once SMTP. The worker's [processing lease](../book/worker.md#processing-lease)
-retries interrupted `processing` jobs at-least-once in 1.3.0; published 1.2.0
+retries interrupted `processing` jobs at-least-once since 1.3.0; published 1.2.0
 does not include that recovery behavior. HTTP
 idempotency, caller durable intent and external status receipts require adoption outside this package.

@@ -94,6 +94,75 @@ function verifyMarkdownFences(string $markdown, string $path = 'Markdown'): void
     }
 }
 
+/** Prose of a distributed consumer file (Markdown, text, example PHP, documentation SVG) with whitespace collapsed; null for other files. */
+function consumerProse(string $root, string $path): ?string
+{
+    $extension = strtolower(pathinfo($path, PATHINFO_EXTENSION));
+    if (!in_array($extension, ['md', 'txt'], true)
+        && !($extension === 'php' && str_starts_with($path, 'examples/'))
+        && !($extension === 'svg' && str_starts_with($path, 'docs/assets/'))) {
+        return null;
+    }
+    $content = read($root . '/' . $path);
+    if ($extension === 'svg') {
+        $content = html_entity_decode(strip_tags($content), ENT_QUOTES | ENT_XML1, 'UTF-8');
+    }
+    $content = preg_replace('/\s+/u', ' ', $content);
+    ensure(is_string($content), 'Cannot normalize publication facts in ' . $path . '.');
+    return $content;
+}
+
+/**
+ * Once a version is published, a page must not still name an earlier release as the one it describes.
+ *
+ * This is a deliberately narrow heuristic, not a semantic parser. It inspects only a page's statements about itself
+ * ("This guide describes the released 1.3.0 package", "These examples target 1.3.0", "It follows the published 1.3.0")
+ * and the two fixed phrases "current architecture of the released X" and "part of the current X". In a statement about
+ * itself both "released" and "published" count ("current ... published" is already rejected by the temporal-claim check).
+ * A third-person reference such as "the archived guide describes the released 1.3.0 package" is history, not a
+ * current-release claim.
+ *
+ * Only genuinely historical text is exempt: the changelog, the preparation review snapshot and the records of earlier
+ * releases. The current release's own notes and publication record are inspected like any other page.
+ */
+function verifyCurrentReleaseClaims(string $root, string $version): void
+{
+    $claim = '/(?|\b(?:this|these|it)\b(?:\s+[\w-]+){0,2}?\s+(?:describes?|targets?|follows)\s+(?:the\s+)?(?:(?:released|published)\s+)?(?:version\s+)?(\d+\.\d+\.\d+)\b'
+        . '|\bcurrent architecture of the released (\d+\.\d+\.\d+)\b'
+        . '|\bpart of the current (\d+\.\d+\.\d+)\b)/i';
+    foreach (requiredFiles($root) as $path) {
+        if (isHistoricalRecord($path, $version)) {
+            continue;
+        }
+        $content = consumerProse($root, $path);
+        if ($content === null) {
+            continue;
+        }
+        // Reduce Markdown to its words: a link keeps its text, emphasis and code marks go.
+        $content = preg_replace(['/\[([^\]]*)\]\([^)]*\)/', '/[*`]/'], ['$1', ''], $content);
+        ensure(is_string($content), 'Cannot normalize current-release claims in ' . $path . '.');
+        if (preg_match_all($claim, $content, $matches, PREG_SET_ORDER) === false) {
+            throw new RuntimeException('Cannot inspect current-release claims in ' . $path . '.');
+        }
+        foreach ($matches as $match) {
+            ensure(($match[1] ?? '') === $version, 'Stale current-release claim in ' . $path . ': ' . $match[0] . ' (the published release is ' . $version . ').');
+        }
+    }
+}
+
+/** The changelog, the preparation review snapshot and the records of other releases are history, not claims about now. */
+function isHistoricalRecord(string $path, string $version): bool
+{
+    if ($path === 'CHANGELOG.md') {
+        return true;
+    }
+    if (!str_starts_with($path, 'docs/releases/')) {
+        return false;
+    }
+    $name = substr($path, strlen('docs/releases/'));
+    return !str_starts_with($name, $version . '-') || $name === $version . '-review.md';
+}
+
 /** Reject live release-state claims in distributed consumer text unless their time boundary is explicit. */
 function verifyPublicationClaimsAreTemporal(string $root): void
 {
@@ -105,18 +174,10 @@ function verifyPublicationClaimsAreTemporal(string $root): void
         . '|\b(?:current|currently)\b.{0,40}\bpublished\b/i';
 
     foreach (requiredFiles($root) as $path) {
-        $extension = strtolower(pathinfo($path, PATHINFO_EXTENSION));
-        if (!in_array($extension, ['md', 'txt'], true)
-            && !($extension === 'php' && str_starts_with($path, 'examples/'))
-            && !($extension === 'svg' && str_starts_with($path, 'docs/assets/'))) {
+        $content = consumerProse($root, $path);
+        if ($content === null) {
             continue;
         }
-        $content = read($root . '/' . $path);
-        if ($extension === 'svg') {
-            $content = html_entity_decode(strip_tags($content), ENT_QUOTES | ENT_XML1, 'UTF-8');
-        }
-        $content = preg_replace('/\s+/u', ' ', $content);
-        ensure(is_string($content), 'Cannot normalize publication facts in ' . $path . '.');
         $sentences = preg_split('/(?<=[.!?])\s+/', $content);
         ensure(is_array($sentences), 'Cannot inspect publication facts in ' . $path . '.');
         foreach ($sentences as $sentence) {
@@ -279,6 +340,10 @@ function verifyIdentity(string $root, string $version): void
         ensure(str_contains($securityFacts, 'At publication update on ' . $publishedDate . ', the latest published version within the supported 1.x line is **'
             . $version . '**.'),
             'Live security policy must identify the latest published version.');
+        // The canonical statements above must be the only publication update: a second one, whatever its date or version, contradicts them.
+        foreach (['README' => $readmeFacts, 'SECURITY' => $securityFacts] as $name => $facts) {
+            ensure(substr_count($facts, 'At publication update') === 1, 'Live ' . $name . ' must carry exactly one publication update statement.');
+        }
     }
     ensure(str_contains($readme, '## Public Runtime API'), 'Missing README API overview.');
     $changelog = read($root . '/CHANGELOG.md');
@@ -292,7 +357,8 @@ function verifyIdentity(string $root, string $version): void
         $parts = explode('## [' . $version . ']', $changelog, 2);
         ensure(preg_match('/^### /m', $parts[0]) !== 1, 'Allocated changes remain under Unreleased.');
     } else {
-        ensure(str_contains($changelog, '## [' . $version . '] - ' . $publishedDate), 'Live changelog needs the actual publication date.');
+        preg_match_all('/^## \[' . preg_quote($version, '/') . '\].*$/m', $changelog, $headings);
+        ensure($headings[0] === ['## [' . $version . '] - ' . $publishedDate], 'Live changelog needs exactly one release heading with the actual publication date.');
         ensure(str_contains($changelog, '[' . $version . ']: https://github.com/Maatify/email-delivery/releases/tag/v' . $version), 'Live release link is missing.');
         $qualified = $target['qualified_sha'] ?? null;
         ensure(is_string($qualified) && preg_match('/\A[a-f0-9]{40}\z/', $qualified) === 1, 'Qualified immutable SHA required.');
@@ -300,6 +366,9 @@ function verifyIdentity(string $root, string $version): void
     }
     ensure(str_contains($security, '**' . $version . '**') && str_contains($security, '| 1.x'), 'Security identity/support is inconsistent.');
     verifyPublicationClaimsAreTemporal($root);
+    if ($published) {
+        verifyCurrentReleaseClaims($root, $version);
+    }
     ensure(str_contains($security, 'security@maatify.dev'), 'Security lifecycle/reporting mismatch.');
     foreach (['docs/guides/USAGE_GUIDE.md', 'docs/reference/PACKAGE_REFERENCE.md', 'examples/README.md', 'llms.txt', 'CONTRIBUTING.md', 'CODE_OF_CONDUCT.md', 'LICENSE'] as $file) {
         ensure(is_file($root . '/' . $file), 'Required consumer file missing: ' . $file);

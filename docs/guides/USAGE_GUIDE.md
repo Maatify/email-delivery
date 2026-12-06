@@ -2,7 +2,7 @@
 
 [Package Reference](../reference/PACKAGE_REFERENCE.md) · [Examples](../../examples/README.md) · [Schema adoption](../upgrade.md)
 
-This guide describes the released 1.3.0 package, published on 2026-11-23, and labels version-specific behavior.
+This guide describes the released 1.4.0 package, published on 2026-12-05, and labels version-specific behavior.
 Consumers on 1.2.0 should use that tagged dependency contract and the upgrade guidance.
 
 ## Fit, requirements and non-goals
@@ -59,7 +59,7 @@ and recover with the same key on a fresh connection. See [the detailed contract]
 
 ## Worker
 
-The lease and connection-recovery behavior in this section is included in 1.3.0 and is not in published
+The lease and connection-recovery behavior in this section has been included since 1.3.0 (and is in 1.4.0); it is not in published
 1.2.0.
 
 Input: a connection factory (`workerConnectionFactory()`), crypto/context provider, renderer, transport,

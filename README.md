@@ -21,11 +21,14 @@ transport through PHPMailer. Applications enqueue work; a separately run worker 
 
 ---
 
+At publication update on 2026-12-05, 1.4.0 became the latest published release (published 2026-12-05 UTC).
+Its release-qualified source is `72934953316cb64d2494a90a7b7225ad617124ac`; see the [publication record](docs/releases/1.4.0-publication.md)
+for CI, release-artifact and external Composer verification evidence.
+
 Release artifact target: **1.4.0**. Publication state **at qualification**: **unpublished**.
 The latest externally published version **at qualification** is [1.3.0](https://github.com/Maatify/email-delivery/releases/tag/v1.3.0),
 published on 2026-11-23 UTC and verified as an exact Composer dist installation (see its
-[publication record](docs/releases/1.3.0-publication.md)). These publication facts are a qualification snapshot;
-they do not assert the package's availability after qualification.
+[publication record](docs/releases/1.3.0-publication.md)). These facts preserve the historical qualification snapshot.
 
 ## Start here
 
@@ -50,7 +53,7 @@ they do not assert the package's availability after qualification.
 
 Keyed enqueue atomically stores a job and its durable receipt. Repeating the same namespace/key and
 logical content returns the same receipt/job identity. It does **not** guarantee exactly-once SMTP or
-mailbox arrival. In 1.3.0, a job whose worker was interrupted after
+mailbox arrival. Since 1.3.0 (and in 1.4.0), a job whose worker was interrupted after
 claiming it is claimed again once its processing lease expires, so it may be sent twice (at-least-once).
 Published 1.2.0 does not include that lease recovery behavior.
 
@@ -74,9 +77,9 @@ DTO fields, enum values, exceptions and behavioral boundaries. Internal helpers 
 composer require maatify/email-delivery:1.4.0
 ```
 
-Run that exact install command when 1.4.0 is available from Packagist. At qualification, install
-`composer require maatify/email-delivery:1.3.0`. The unpinned command
-`composer require maatify/email-delivery` resolves to the version Packagist offers at install time.
+The exact 1.4.0 version is available from Packagist. Historical qualification instructions: At qualification, install
+`composer require maatify/email-delivery:1.3.0` until 1.4.0 was published; the command above supersedes it.
+The unpinned command `composer require maatify/email-delivery` resolves to the version Packagist offers at install time.
 
 Version 1.4.0 requires PHP 8.2+, JSON and PDO, plus `maatify/crypto`, Twig, PHPMailer (`^7.4.1`), PSR-3 logging and
 `symfony/polyfill-mbstring` (`mb_strcut` without the mbstring extension). Published 1.3.0 accepts PHPMailer `^6.9 || ^7.0`,
