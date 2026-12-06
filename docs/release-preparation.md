@@ -120,10 +120,11 @@ available-state accurate in `SECURITY_AUDIT.md`, `docs/README.md`,
 `docs/upgrade.md`, this guide and `docs/releases/1.4.0-notes.md`, and add a publication record. This list is what 1.4.0 needed, not
 an exhaustive one: also search the whole tree, as that reconciliation did, for every page the publication made false. Convert the draft notes
 to the published release notes. Keep `docs/releases/1.4.0-review.md` as a historical preparation snapshot. Re-run
-documentation, example, CI and published-artifact verification after that reconciliation. In the published state
-`check:artifact` also fails when a guide, chapter, example or the current release's own notes or publication record says of itself
-that it describes, targets or follows an earlier release instead of the published one. It is a narrow wording check, not a
+documentation, example, CI and published-artifact verification after that reconciliation. In every state
+(candidate, tag and published source) `check:artifact` also fails when a guide, chapter, example or the current release's own notes or
+publication record says of itself that it describes, targets or follows a release other than the target. It is a narrow wording check, not a
 semantic one: third-person history, the changelog, preparation review snapshots and the records of earlier releases are not
-inspected. For 1.4.1 the same reconciliation applies to its notes and a new `docs/releases/1.4.1-publication.md`, and the version-scoped claims in the guides
-(for example "describes the released 1.4.0 package") move to 1.4.1. Do not
+inspected. For 1.4.1 the reconciliation adds `docs/releases/1.4.1-publication.md` and converts its notes. The guides do not need to move: they already say
+"describes version 1.4.1" (and the examples "target 1.4.1"), which names the target, makes no publication claim and stays true in the tag and
+after publication. The 1.4.0 tag, by contrast, shipped guides that named 1.3.0 until its reconciliation. Do not
 rewrite the immutable release artifact; any tracked correction to it needs a new version.

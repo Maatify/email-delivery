@@ -101,11 +101,11 @@ final class ReleaseArtifactVerificationTest extends TestCase
         yield 'README latest release' => ['README.md', 'latest externally published version **at qualification**', 'latest externally published version currently'];
         yield 'security latest release' => ['SECURITY.md', 'At qualification, version **1.4.0** was the latest **published**', 'Version **1.4.0** is the latest **published**'];
         yield 'release notes status' => ['docs/releases/1.4.1-notes.md', 'at qualification, target 1.4.1 was **unpublished**', 'target 1.4.1 is **unpublished**'];
-        yield 'prepared source claim, target' => ['examples/README.md', 'target 1.4.0. Worker reconnect', 'follow the prepared 1.4.1 source. Worker reconnect'];
-        yield 'prepared source claim, previous version' => ['examples/README.md', 'target 1.4.0. Worker reconnect', 'follow the prepared 1.4.0 source. Worker reconnect'];
-        yield 'prepared source claim, older version' => ['examples/README.md', 'target 1.4.0. Worker reconnect', 'follow the prepared 1.2.0 source. Worker reconnect'];
-        yield 'example source publication claim, target' => ['examples/worker-runner.php', 'This example follows 1.4.0,', 'This example follows the unpublished 1.4.1 candidate,'];
-        yield 'example source publication claim, previous version' => ['examples/worker-runner.php', 'This example follows 1.4.0,', 'This example follows the unpublished 1.4.0 candidate,'];
+        yield 'prepared source claim, target' => ['examples/README.md', 'target 1.4.1. Worker reconnect', 'follow the prepared 1.4.1 source. Worker reconnect'];
+        yield 'prepared source claim, previous version' => ['examples/README.md', 'target 1.4.1. Worker reconnect', 'follow the prepared 1.4.0 source. Worker reconnect'];
+        yield 'prepared source claim, older version' => ['examples/README.md', 'target 1.4.1. Worker reconnect', 'follow the prepared 1.2.0 source. Worker reconnect'];
+        yield 'example source publication claim, target' => ['examples/worker-runner.php', 'This example follows 1.4.1;', 'This example follows the unpublished 1.4.1 candidate;'];
+        yield 'example source publication claim, previous version' => ['examples/worker-runner.php', 'This example follows 1.4.1;', 'This example follows the unpublished 1.4.0 candidate;'];
         yield 'SVG candidate label, target' => ['docs/assets/architecture-diagram.svg', 'Releases since 1.3.0 reclaim expired processing leases.', '1.4.1 candidate reclaims expired leases.'];
         yield 'SVG candidate label, previous version' => ['docs/assets/architecture-diagram.svg', 'Releases since 1.3.0 reclaim expired processing leases.', '1.4.0 candidate reclaims expired leases.'];
     }
@@ -280,16 +280,32 @@ final class ReleaseArtifactVerificationTest extends TestCase
     /** @return iterable<string, array{string, string, string}> */
     public static function staleCurrentReleaseClaims(): iterable
     {
-        yield 'usage guide' => ['docs/guides/USAGE_GUIDE.md', 'describes the released 1.4.1 package', 'describes the released 1.4.0 package'];
-        yield 'usage guide, published wording' => ['docs/guides/USAGE_GUIDE.md', 'describes the released 1.4.1 package', 'describes the published 1.4.0 package'];
-        yield 'worker book chapter' => ['docs/book/worker.md', 'describes the released 1.4.1 worker', 'describes the released 1.4.0 worker'];
-        yield 'architecture chapter' => ['docs/book/architecture.md', 'current architecture of the released 1.4.1 package', 'current architecture of the released 1.4.0 package'];
-        yield 'package reference' => ['docs/reference/PACKAGE_REFERENCE.md', 'It describes the released **1.4.1** contract', 'It describes the released **1.4.0** contract'];
-        yield 'documentation map' => ['docs/README.md', 'This documentation describes the [1.4.1 release]', 'This documentation describes the [1.4.0 release]'];
+        yield 'usage guide' => ['docs/guides/USAGE_GUIDE.md', 'describes version 1.4.1', 'describes version 1.4.0'];
+        yield 'usage guide, released wording' => ['docs/guides/USAGE_GUIDE.md', 'describes version 1.4.1', 'describes the released 1.4.0 package'];
+        yield 'usage guide, published wording' => ['docs/guides/USAGE_GUIDE.md', 'describes version 1.4.1', 'describes the published 1.4.0 package'];
+        yield 'worker book chapter' => ['docs/book/worker.md', 'describes the version 1.4.1 worker', 'describes the version 1.4.0 worker'];
+        yield 'queue chapter' => ['docs/book/queue.md', 'describes the version 1.4.1 worker', 'describes the version 1.4.0 worker'];
+        yield 'introduction' => ['docs/book/introduction.md', 'describes version 1.4.1', 'describes version 1.4.0'];
+        yield 'worker setup guide' => ['docs/how-to/setup-worker.md', 'describes version 1.4.1', 'describes version 1.4.0'];
+        yield 'architecture chapter' => ['docs/book/architecture.md', 'current architecture of version 1.4.1', 'current architecture of version 1.4.0'];
+        yield 'architecture chapter, released wording' => ['docs/book/architecture.md', 'current architecture of version 1.4.1', 'current architecture of the released 1.4.0'];
+        yield 'package reference' => ['docs/reference/PACKAGE_REFERENCE.md', 'It describes the **1.4.1** contract', 'It describes the **1.4.0** contract'];
+        yield 'documentation map' => ['docs/README.md', 'This documentation describes version [1.4.1]', 'This documentation describes version [1.4.0]'];
         yield 'keyed reference' => ['docs/reference/idempotency.md', "remains part of the current\n[1.4.1 release]", "remains part of the current\n[1.4.0 release]"];
         yield 'examples index' => ['examples/README.md', 'These examples target 1.4.1.', 'These examples target 1.4.0.'];
-        yield 'example source' => ['examples/worker-runner.php', 'This example follows 1.4.1,', 'This example follows 1.4.0,'];
-        yield 'archived guide named first, own claim stale' => ['docs/guides/USAGE_GUIDE.md', 'This guide describes the released 1.4.1 package', 'For 1.4.0 consumers, the archived guide describes the released 1.4.0 package. This guide describes the released 1.4.0 package'];
+        yield 'example source' => ['examples/worker-runner.php', 'This example follows 1.4.1;', 'This example follows 1.4.0;'];
+        yield 'archived guide named first, own claim stale' => ['docs/guides/USAGE_GUIDE.md', 'This guide describes version 1.4.1', 'For 1.4.0 consumers, the archived guide describes version 1.4.0. This guide describes version 1.4.0'];
+    }
+
+    #[DataProvider('staleCurrentReleaseClaims')]
+    public function testCandidateCannotPresentAnEarlierReleaseAsTheOneItDescribes(string $path, string $before, string $after): void
+    {
+        $content = (string) file_get_contents($this->directory . '/' . $path);
+        self::assertStringContainsString($before, $content, 'Mutation must hit the real claim in the candidate.');
+        file_put_contents($this->directory . '/' . $path, str_replace($before, $after, $content));
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('Stale current-release claim in ' . $path);
+        verifyIdentity($this->directory, '1.4.1');
     }
 
     #[DataProvider('staleCurrentReleaseClaims')]
@@ -301,6 +317,26 @@ final class ReleaseArtifactVerificationTest extends TestCase
         file_put_contents($this->directory . '/' . $path, str_replace($before, $after, $content));
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('Stale current-release claim in ' . $path);
+        verifyIdentity($this->directory, '1.4.1');
+    }
+
+    /** @return iterable<string, array{string, string, string}> a publication claim before publication, in version-scoped wording */
+    public static function publicationClaimsInTheCandidateGuides(): iterable
+    {
+        yield 'usage guide, latest published' => ['docs/guides/USAGE_GUIDE.md', 'describes version 1.4.1', 'describes the latest published version 1.4.1'];
+        yield 'worker book, currently published' => ['docs/book/worker.md', 'describes the version 1.4.1 worker', 'describes the currently published 1.4.1 worker'];
+        yield 'examples index, unpublished candidate' => ['examples/README.md', 'These examples target 1.4.1.', 'These examples target the unpublished 1.4.1 candidate.'];
+        yield 'example source, not yet published' => ['examples/worker-runner.php', 'This example follows 1.4.1;', 'This example follows 1.4.1, which is not yet published;'];
+    }
+
+    #[DataProvider('publicationClaimsInTheCandidateGuides')]
+    public function testAnUnqualifiedPublicationClaimStillFailsInTheCandidateGuides(string $path, string $before, string $after): void
+    {
+        $content = (string) file_get_contents($this->directory . '/' . $path);
+        self::assertStringContainsString($before, $content, 'Mutation must hit the real guide wording.');
+        file_put_contents($this->directory . '/' . $path, str_replace($before, $after, $content));
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('Publication-state claim must be qualified');
         verifyIdentity($this->directory, '1.4.1');
     }
 
@@ -328,7 +364,7 @@ final class ReleaseArtifactVerificationTest extends TestCase
         $file = $this->directory . '/docs/guides/USAGE_GUIDE.md';
         file_put_contents($file, (string) file_get_contents($file)
             . "\nFor 1.4.0 consumers, the archived guide describes the released 1.4.0 package. The 1.2.0 documentation targets 1.2.0."
-            . " This guide describes the released 1.4.1 package.\n");
+            . " This guide describes version 1.4.1.\n");
         verifyIdentity($this->directory, '1.4.1');
         $this->addToAssertionCount(1);
     }
@@ -383,7 +419,7 @@ final class ReleaseArtifactVerificationTest extends TestCase
 
     /**
      * Fast-forwards the candidate to the state a publication reconciliation leaves: the live publication facts, the dated
-     * changelog heading and release link, and the claims that the guides describe the published release. The checked-in
+     * changelog heading and release link. The guides already name the target in version-scoped wording, so they need no rewrite. The checked-in
      * source is the unpublished candidate, so the published-state checks stay covered. Each replacement must hit real text.
      */
     private function makePublishedFixture(): void
@@ -411,17 +447,6 @@ final class ReleaseArtifactVerificationTest extends TestCase
                 ['## [1.4.1]' . "\n", '## [1.4.1] - 2026-12-07' . "\n"],
                 ['[Unreleased]: https://github.com/Maatify/email-delivery/compare/v1.4.0...HEAD', '[Unreleased]: https://github.com/Maatify/email-delivery/compare/v1.4.1...HEAD' . "\n" . '[1.4.1]: ' . $release],
             ],
-            'docs/guides/USAGE_GUIDE.md' => [['describes the released 1.4.0 package', 'describes the released 1.4.1 package']],
-            'docs/book/worker.md' => [['describes the released 1.4.0 worker', 'describes the released 1.4.1 worker']],
-            'docs/book/queue.md' => [['describes the released 1.4.0 worker', 'describes the released 1.4.1 worker']],
-            'docs/book/introduction.md' => [['describes released version 1.4.0', 'describes released version 1.4.1']],
-            'docs/how-to/setup-worker.md' => [['describes released version 1.4.0', 'describes released version 1.4.1']],
-            'docs/book/architecture.md' => [['current architecture of the released 1.4.0 package', 'current architecture of the released 1.4.1 package']],
-            'docs/reference/PACKAGE_REFERENCE.md' => [['It describes the released **1.4.0** contract', 'It describes the released **1.4.1** contract']],
-            'docs/README.md' => [['This documentation describes the [1.4.0 release]', 'This documentation describes the [1.4.1 release]']],
-            'docs/reference/idempotency.md' => [["remains part of the current\n[1.4.0 release]", "remains part of the current\n[1.4.1 release]"]],
-            'examples/README.md' => [['These examples target 1.4.0.', 'These examples target 1.4.1.']],
-            'examples/worker-runner.php' => [['This example follows 1.4.0,', 'This example follows 1.4.1,']],
         ];
         foreach ($replacements as $path => $pairs) {
             $content = (string) file_get_contents($this->directory . '/' . $path);

@@ -1,7 +1,7 @@
 # Documentation
 
-This documentation describes the [1.4.0 release](../CHANGELOG.md#140), published on 2026-12-05, and the earlier
-[1.3.0 release](../CHANGELOG.md#130). Version-specific behavior is identified by version. See the
+This documentation describes version [1.4.1](../CHANGELOG.md#141) and the earlier
+[1.4.0](../CHANGELOG.md#140) and [1.3.0](../CHANGELOG.md#130) releases. Version-specific behavior is identified by version. See the
 [1.4.0 publication record](releases/1.4.0-publication.md) for qualification and Composer integrity evidence,
 and the [1.3.0 publication record](releases/1.3.0-publication.md) and [1.2.0 publication record](releases/1.2.0-publication.md)
 for their historical evidence.

@@ -2,7 +2,7 @@
 
 [Book](README.md) · [Keyed API reference](../reference/idempotency.md) · [Install/upgrade](../upgrade.md)
 
-This chapter describes the released 1.4.0 worker (published on 2026-12-05), whose queue behavior is unchanged since 1.3.0.
+This chapter describes the version 1.4.1 worker, whose queue behavior is unchanged since 1.3.0 apart from the `last_error` clearing described below.
 [1.2.0](../releases/1.2.0-publication.md) does not reclaim interrupted `processing` jobs through a lease.
 
 `cd_email_queue` stores encrypted recipient and template payload, their IV/tag/key IDs, plaintext

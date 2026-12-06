@@ -2,7 +2,7 @@
 
 [Documentation](../docs/README.md) · [Keyed API contract](../docs/reference/idempotency.md) · [Upgrade](../docs/upgrade.md)
 
-These examples target 1.4.0. Worker reconnect, processing lease, scoped batches, PHPMailer 7 support and the
+These examples target 1.4.1. Worker reconnect, processing lease, scoped batches, PHPMailer 7 support and the
 direct mbstring polyfill requirement shipped in 1.3.0 on 2026-11-23; 1.4.0 (2026-12-05) adds the optional SMTP `hostname`
 and narrows PHPMailer to `^7.4.1`. Version 1.2.0 consumers
 should follow that tagged package contract until upgrading.

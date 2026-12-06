@@ -2,7 +2,7 @@
 
 [Package Reference](../reference/PACKAGE_REFERENCE.md) · [Examples](../../examples/README.md) · [Schema adoption](../upgrade.md)
 
-This guide describes the released 1.4.0 package, published on 2026-12-05, and labels version-specific behavior.
+This guide describes version 1.4.1 and labels version-specific behavior.
 Consumers on 1.2.0 should use that tagged dependency contract and the upgrade guidance.
 
 ## Fit, requirements and non-goals
