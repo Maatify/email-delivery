@@ -122,12 +122,23 @@ final class EmailQueueWorkerLastErrorMysqlTest extends IsolatedEmailMysqlTestCas
         $this->legacy();
         $worker = $this->worker();
         $this->transport->fail = true;
-        for ($attempt = 1; $attempt <= 5; ++$attempt) {
+        // EmailQueueWorker::MAX_ATTEMPTS is 4 (private): the job is settled failed by its fourth failed attempt.
+        for ($attempt = 1; $attempt <= 4; ++$attempt) {
+            self::assertSame('pending', $this->column('status'), 'Still retrying before attempt ' . $attempt . '.');
             $this->dueNow();
             $worker->processBatch();
         }
         self::assertSame('failed', $this->column('status'));
+        self::assertSame(4, $this->transport->calls);
+        self::assertSame('4', $this->column('attempts'));
         self::assertSame('smtp_transport_error: Fixture SMTP failure; no network', $this->column('last_error'));
-        self::assertSame($this->transport->calls, (int) $this->column('attempts'));
+
+        // A failed job is final: another batch changes nothing.
+        $this->dueNow();
+        $worker->processBatch();
+        self::assertSame(4, $this->transport->calls);
+        self::assertSame('failed', $this->column('status'));
+        self::assertSame('4', $this->column('attempts'));
+        self::assertSame('smtp_transport_error: Fixture SMTP failure; no network', $this->column('last_error'));
     }
 }
