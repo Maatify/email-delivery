@@ -291,7 +291,8 @@ final class ReleaseArtifactVerificationTest extends TestCase
         yield 'architecture chapter, released wording' => ['docs/book/architecture.md', 'current architecture of version 1.4.1', 'current architecture of the released 1.4.0'];
         yield 'package reference' => ['docs/reference/PACKAGE_REFERENCE.md', 'It describes the **1.4.1** contract', 'It describes the **1.4.0** contract'];
         yield 'documentation map' => ['docs/README.md', 'This documentation describes version [1.4.1]', 'This documentation describes version [1.4.0]'];
-        yield 'keyed reference' => ['docs/reference/idempotency.md', "remains part of the current\n[1.4.1 release]", "remains part of the current\n[1.4.0 release]"];
+        yield 'keyed reference' => ['docs/reference/idempotency.md', "remains part of version\n[1.4.1]", "remains part of version\n[1.4.0]"];
+        yield 'keyed reference, current wording' => ['docs/reference/idempotency.md', "remains part of version\n[1.4.1]", "remains part of the current\n[1.4.0 release]"];
         yield 'examples index' => ['examples/README.md', 'These examples target 1.4.1.', 'These examples target 1.4.0.'];
         yield 'example source' => ['examples/worker-runner.php', 'This example follows 1.4.1;', 'This example follows 1.4.0;'];
         yield 'archived guide named first, own claim stale' => ['docs/guides/USAGE_GUIDE.md', 'This guide describes version 1.4.1', 'For 1.4.0 consumers, the archived guide describes version 1.4.0. This guide describes version 1.4.0'];
@@ -325,6 +326,8 @@ final class ReleaseArtifactVerificationTest extends TestCase
     {
         yield 'usage guide, latest published' => ['docs/guides/USAGE_GUIDE.md', 'describes version 1.4.1', 'describes the latest published version 1.4.1'];
         yield 'worker book, currently published' => ['docs/book/worker.md', 'describes the version 1.4.1 worker', 'describes the currently published 1.4.1 worker'];
+        yield 'keyed reference, current published' => ['docs/reference/idempotency.md', "remains part of version\n[1.4.1]", "remains part of the current published\n[1.4.1]"];
+        yield 'keyed reference, current release' => ['docs/reference/idempotency.md', "remains part of version\n[1.4.1]", "remains part of the current 1.4.1 release,\nwhich is currently published,\n[1.4.1]"];
         yield 'examples index, unpublished candidate' => ['examples/README.md', 'These examples target 1.4.1.', 'These examples target the unpublished 1.4.1 candidate.'];
         yield 'example source, not yet published' => ['examples/worker-runner.php', 'This example follows 1.4.1;', 'This example follows 1.4.1, which is not yet published;'];
     }

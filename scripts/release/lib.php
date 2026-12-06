@@ -118,7 +118,7 @@ function consumerProse(string $root, string $path): ?string
  *
  * This is a deliberately narrow heuristic, not a semantic parser. It inspects only a page's statements about itself
  * ("This guide describes the released 1.3.0 package", "These examples target 1.3.0", "It follows the published 1.3.0")
- * and the two fixed phrases "current architecture of the released X" and "part of the current X". In a statement about
+ * and the two fixed phrases "current architecture of version X" and "part of version X" (the older "the released X" and "the current X" forms count too). In a statement about
  * itself both "released" and "published" count ("current ... published" is already rejected by the temporal-claim check).
  * A third-person reference such as "the archived guide describes the released 1.3.0 package" is history, not a
  * current-release claim.
@@ -130,7 +130,7 @@ function verifyCurrentReleaseClaims(string $root, string $version): void
 {
     $claim = '/(?|\b(?:this|these|it)\b(?:\s+[\w-]+){0,2}?\s+(?:describes?|targets?|follows)\s+(?:the\s+)?(?:(?:released|published)\s+)?(?:version\s+)?(\d+\.\d+\.\d+)\b'
         . '|\bcurrent architecture of (?:the released |version )?(\d+\.\d+\.\d+)\b'
-        . '|\bpart of the current (\d+\.\d+\.\d+)\b)/i';
+        . '|\bpart of (?:the current|version) (\d+\.\d+\.\d+)\b)/i';
     foreach (requiredFiles($root) as $path) {
         if (isHistoricalRecord($path, $version)) {
             continue;

@@ -2,8 +2,8 @@
 
 [Documentation](../README.md) · [Upgrade](../upgrade.md) · [Typed examples](../examples/README.md)
 
-This additive API is available starting with [1.2.0](../../CHANGELOG.md#120) and remains part of the current
-[1.4.1 release](../../CHANGELOG.md#141). Legacy `enqueue(): void` deliberately continues to insert
+This additive API is available starting with [1.2.0](../../CHANGELOG.md#120) and remains part of version
+[1.4.1](../../CHANGELOG.md#141). Legacy `enqueue(): void` deliberately continues to insert
 on each call. There is no content-only deduplication or backfill of legacy jobs.
 
 ## Ports and construction
