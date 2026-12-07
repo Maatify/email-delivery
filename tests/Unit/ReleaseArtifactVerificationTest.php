@@ -61,7 +61,7 @@ final class ReleaseArtifactVerificationTest extends TestCase
 
     public function testPublishedTargetAllowsFutureUnreleasedChanges(): void
     {
-        $this->makePublishedFixture();
+        $this->assertPublishedSource();
         $file = $this->directory . '/CHANGELOG.md';
         $content = (string) file_get_contents($file);
         self::assertStringContainsString("## [Unreleased]\n", $content);
@@ -87,6 +87,7 @@ final class ReleaseArtifactVerificationTest extends TestCase
     #[DataProvider('staleIdentity')]
     public function testPreviousVersionOrAllocationCannotQualify(string $path, string $before, string $after): void
     {
+        $this->makeCandidateFixture();
         $content = file_get_contents($this->directory . '/' . $path);
         self::assertIsString($content);
         self::assertStringContainsString($before, $content, 'Mutation must hit the actual candidate content.');
@@ -113,6 +114,7 @@ final class ReleaseArtifactVerificationTest extends TestCase
     #[DataProvider('unqualifiedPublicationClaims')]
     public function testUnqualifiedMutablePublicationClaimsCannotQualify(string $path, string $before, string $after): void
     {
+        $this->makeCandidateFixture();
         $file = $this->directory . '/' . $path;
         $content = (string) file_get_contents($file);
         self::assertStringContainsString($before, $content, 'Mutation must hit the actual qualification snapshot.');
@@ -123,6 +125,7 @@ final class ReleaseArtifactVerificationTest extends TestCase
 
     public function testQualifiedHistoricalCandidateWordingForAnyVersionStillPasses(): void
     {
+        $this->makeCandidateFixture();
         $file = $this->directory . '/examples/README.md';
         $content = (string) file_get_contents($file);
         file_put_contents($file, $content
@@ -134,6 +137,7 @@ final class ReleaseArtifactVerificationTest extends TestCase
 
     public function testHistoricalAndCurrentPublicationClaimsInOneSentenceCannotShareQualifier(): void
     {
+        $this->makeCandidateFixture();
         $file = $this->directory . '/README.md';
         $content = (string) file_get_contents($file);
         file_put_contents($file, $content . "\nAt qualification, 1.4.0 was latest published, and the current publication state is published.\n");
@@ -218,6 +222,7 @@ final class ReleaseArtifactVerificationTest extends TestCase
 
     public function testActualPreparedCandidateIdentityIsValid(): void
     {
+        $this->makeCandidateFixture();
         verifyIdentity(dirname(__DIR__, 2), '1.4.1');
         $this->addToAssertionCount(1);
     }
@@ -247,7 +252,7 @@ final class ReleaseArtifactVerificationTest extends TestCase
     public static function invalidPublishedIdentity(): iterable
     {
         yield 'unknown state' => ['release-target.json', '"publication_state_in_this_snapshot": "published"', '"publication_state_in_this_snapshot": "unknown"', 'Unknown publication state'];
-        yield 'invalid actual date' => ['release-target.json', '2026-12-07T12:00:00Z', '2026-02-31T12:00:00Z', 'Invalid actual publication timestamp'];
+        yield 'invalid actual date' => ['release-target.json', '2026-12-07T02:04:15Z', '2026-02-31T02:04:15Z', 'Invalid actual publication timestamp'];
         yield 'missing publication evidence' => ['release-target.json', 'publication-verification.json', 'missing-evidence.json', 'Exact external publication evidence is required'];
         yield 'stale changelog date' => ['CHANGELOG.md', '## [1.4.1] - 2026-12-07', '## [1.4.1] - 2026-12-06', 'exactly one release heading with the actual publication date'];
         yield 'changelog heading with a second date' => ['CHANGELOG.md', '## [1.4.1] - 2026-12-07', '## [1.4.1] - 2026-12-07 - 2026-11-23', 'exactly one release heading with the actual publication date'];
@@ -267,7 +272,7 @@ final class ReleaseArtifactVerificationTest extends TestCase
     #[DataProvider('invalidPublishedIdentity')]
     public function testPublishedLiveFactsMustMatchEvidenceAndActualDate(string $path, string $before, string $after, string $message): void
     {
-        $this->makePublishedFixture();
+        $this->assertPublishedSource();
         verifyIdentity($this->directory, '1.4.1');
         $content = (string) file_get_contents($this->directory . '/' . $path);
         self::assertStringContainsString($before, $content, 'Published mutation must hit the real field.');
@@ -301,6 +306,7 @@ final class ReleaseArtifactVerificationTest extends TestCase
     #[DataProvider('staleCurrentReleaseClaims')]
     public function testCandidateCannotPresentAnEarlierReleaseAsTheOneItDescribes(string $path, string $before, string $after): void
     {
+        $this->makeCandidateFixture();
         $content = (string) file_get_contents($this->directory . '/' . $path);
         self::assertStringContainsString($before, $content, 'Mutation must hit the real claim in the candidate.');
         file_put_contents($this->directory . '/' . $path, str_replace($before, $after, $content));
@@ -312,7 +318,7 @@ final class ReleaseArtifactVerificationTest extends TestCase
     #[DataProvider('staleCurrentReleaseClaims')]
     public function testPublishedSourceCannotPresentAnEarlierReleaseAsTheCurrentOne(string $path, string $before, string $after): void
     {
-        $this->makePublishedFixture();
+        $this->assertPublishedSource();
         $content = (string) file_get_contents($this->directory . '/' . $path);
         self::assertStringContainsString($before, $content, 'Mutation must hit the real current-release claim.');
         file_put_contents($this->directory . '/' . $path, str_replace($before, $after, $content));
@@ -335,6 +341,7 @@ final class ReleaseArtifactVerificationTest extends TestCase
     #[DataProvider('publicationClaimsInTheCandidateGuides')]
     public function testAnUnqualifiedPublicationClaimStillFailsInTheCandidateGuides(string $path, string $before, string $after): void
     {
+        $this->makeCandidateFixture();
         $content = (string) file_get_contents($this->directory . '/' . $path);
         self::assertStringContainsString($before, $content, 'Mutation must hit the real guide wording.');
         file_put_contents($this->directory . '/' . $path, str_replace($before, $after, $content));
@@ -353,7 +360,7 @@ final class ReleaseArtifactVerificationTest extends TestCase
     #[DataProvider('currentReleaseRecords')]
     public function testTheCurrentReleaseNotesAndPublicationRecordAreInspectedLikeAnyOtherPage(string $path): void
     {
-        $this->makePublishedFixture();
+        $this->assertPublishedSource();
         $file = $this->directory . '/' . $path;
         file_put_contents($file, (string) file_get_contents($file) . "\nThis guide describes the released 1.4.0 package.\n");
         $this->expectException(RuntimeException::class);
@@ -363,7 +370,7 @@ final class ReleaseArtifactVerificationTest extends TestCase
 
     public function testGenuineHistoryAboutEarlierReleasesIsNotACurrentReleaseClaim(): void
     {
-        $this->makePublishedFixture();
+        $this->assertPublishedSource();
         $file = $this->directory . '/docs/guides/USAGE_GUIDE.md';
         file_put_contents($file, (string) file_get_contents($file)
             . "\nFor 1.4.0 consumers, the archived guide describes the released 1.4.0 package. The 1.2.0 documentation targets 1.2.0."
@@ -385,7 +392,7 @@ final class ReleaseArtifactVerificationTest extends TestCase
     #[DataProvider('historicalRecords')]
     public function testHistoricalRecordsKeepTheirOwnTimeFrame(string $path): void
     {
-        $this->makePublishedFixture();
+        $this->assertPublishedSource();
         $file = $this->directory . '/' . $path;
         file_put_contents($file, (string) file_get_contents($file) . "\nThis guide describes the released 1.4.0 package.\n");
         verifyIdentity($this->directory, '1.4.1');
@@ -394,6 +401,7 @@ final class ReleaseArtifactVerificationTest extends TestCase
 
     public function testUnpublishedCandidateStateStillPassesAsPositiveControl(): void
     {
+        $this->makeCandidateFixture();
         foreach (['README.md', 'SECURITY.md'] as $path) {
             self::assertStringNotContainsString('At publication update', (string) file_get_contents($this->directory . '/' . $path), 'A candidate carries no live publication paragraph.');
         }
@@ -413,6 +421,7 @@ final class ReleaseArtifactVerificationTest extends TestCase
     #[DataProvider('candidateStateViolations')]
     public function testUnpublishedCandidateStateRejectsUnallocatedChangesAndFalseLinks(string $path, string $before, string $after): void
     {
+        $this->makeCandidateFixture();
         $content = (string) file_get_contents($this->directory . '/' . $path);
         self::assertStringContainsString($before, $content, 'Candidate mutation must hit the real field.');
         file_put_contents($this->directory . '/' . $path, str_replace($before, $after, $content));
@@ -420,47 +429,74 @@ final class ReleaseArtifactVerificationTest extends TestCase
         verifyIdentity($this->directory, '1.4.1');
     }
 
+    private function assertPublishedSource(): void
+    {
+        $target = json_decode((string) file_get_contents($this->directory . '/release-target.json'), true, 512, JSON_THROW_ON_ERROR);
+        self::assertIsArray($target);
+        self::assertSame('published', $target['publication_state_in_this_snapshot'] ?? null, 'The source must be in the published state.');
+    }
+
     /**
-     * Fast-forwards the candidate to the state a publication reconciliation leaves: the live publication facts, the dated
-     * changelog heading and release link. The guides already name the target in version-scoped wording, so they need no rewrite. The checked-in
-     * source is the unpublished candidate, so the published-state checks stay covered. Each replacement must hit real text.
+     * Rewinds the identity files (release-target.json, README.md, SECURITY.md, CHANGELOG.md) and the publication record to the
+     * unpublished candidate that was qualified, so the candidate path stays covered. Each replacement must hit live text, and no
+     * live publication claim survives: only the qualification snapshot remains.
      */
-    private function makePublishedFixture(): void
+    private function makeCandidateFixture(): void
     {
         $targetPath = $this->directory . '/release-target.json';
         $target = json_decode((string) file_get_contents($targetPath), true, 512, JSON_THROW_ON_ERROR);
         self::assertIsArray($target);
-        self::assertSame('unpublished', $target['publication_state_in_this_snapshot'] ?? null, 'The source must be the unpublished candidate.');
-        $target['publication_state_in_this_snapshot'] = 'published';
-        $target['published_at'] = '2026-12-07T12:00:00Z';
-        $target['qualified_sha'] = str_repeat('a', 40);
-        $target['publication_evidence_url'] = 'https://github.com/Maatify/email-delivery/releases/download/v1.4.1/publication-verification.json';
+        self::assertSame('published', $target['publication_state_in_this_snapshot'] ?? null, 'The source must be in the published state.');
+        $target['publication_state_in_this_snapshot'] = 'unpublished';
+        unset($target['published_at'], $target['qualified_sha'], $target['publication_evidence_url']);
         file_put_contents($targetPath, json_encode($target, JSON_THROW_ON_ERROR | JSON_PRETTY_PRINT));
 
-        $release = 'https://github.com/Maatify/email-delivery/releases/tag/v1.4.1';
-        $replacements = [
-            'README.md' => [
-                ["---\n\nRelease artifact target:", "---\n\nAt publication update on 2026-12-07, 1.4.1 became the latest published release (published 2026-12-07 UTC).\n"
-                    . "Its release-qualified source is `" . str_repeat('a', 40) . "`; see the [publication record](docs/releases/1.4.1-publication.md).\n\nRelease artifact target:"],
-            ],
-            'SECURITY.md' => [
-                ["## Artifact identity\n\n", "## Artifact identity\n\nAt publication update on 2026-12-07, the latest published version within the supported 1.x line is **1.4.1**.\n\n"],
-            ],
-            'CHANGELOG.md' => [
-                ['## [1.4.1]' . "\n", '## [1.4.1] - 2026-12-07' . "\n"],
-                ['[Unreleased]: https://github.com/Maatify/email-delivery/compare/v1.4.0...HEAD', '[Unreleased]: https://github.com/Maatify/email-delivery/compare/v1.4.1...HEAD' . "\n" . '[1.4.1]: ' . $release],
-            ],
-        ];
-        foreach ($replacements as $path => $pairs) {
+        foreach (self::prePublicationWording() as $path => $replacements) {
             $content = (string) file_get_contents($this->directory . '/' . $path);
-            foreach ($pairs as [$candidate, $published]) {
-                self::assertStringContainsString($candidate, $content, 'The source must be the unpublished candidate: ' . $path);
-                $content = str_replace($candidate, $published, $content);
+            foreach ($replacements as [$live, $candidate]) {
+                self::assertStringContainsString($live, $content, 'The source must be in the published state: ' . $path);
+                $content = str_replace($live, $candidate, $content);
             }
             file_put_contents($this->directory . '/' . $path, $content);
         }
-        // The publication record is added after publication; this one is the fixture's own minimal stand-in.
-        file_put_contents($this->directory . '/docs/releases/1.4.1-publication.md', "# 1.4.1 publication record\n\nPublished on 2026-12-07 UTC.\n");
+        self::assertTrue(unlink($this->directory . '/docs/releases/1.4.1-publication.md'));
+    }
+
+    /** @return array<string, list<array{string, string}>> live wording => the wording before publication */
+    private static function prePublicationWording(): array
+    {
+        $sha = '458e4e3f9d4d7e4153497776ee048ed328a100d0';
+        $release = 'https://github.com/Maatify/email-delivery/releases/tag/v1.4.1';
+        return [
+            'README.md' => [
+                ["At publication update on 2026-12-07, 1.4.1 became the latest published release (published 2026-12-07 UTC).\n"
+                    . "Its release-qualified source is `" . $sha . "`; see the [publication record](docs/releases/1.4.1-publication.md)\n"
+                    . "for CI, release-artifact and external Composer verification evidence.\n\n", ''],
+                ["[publication record](docs/releases/1.4.0-publication.md)). These facts preserve the historical qualification snapshot.\n",
+                    "[publication record](docs/releases/1.4.0-publication.md)). These publication facts are a qualification snapshot;\nthey do not assert the package's availability after qualification.\n"],
+                ["The exact 1.4.1 version is available from Packagist. Historical qualification instructions: At qualification, install\n"
+                    . "`composer require maatify/email-delivery:1.4.0` until 1.4.1 was published; the command above supersedes it. The unpinned",
+                    "Run that exact install command when 1.4.1 is available from Packagist. At qualification, install\n"
+                    . "`composer require maatify/email-delivery:1.4.0`. The unpinned"],
+            ],
+            'SECURITY.md' => [
+                ["At publication update on 2026-12-07, the latest published version within the supported 1.x line is **1.4.1**.\n"
+                    . "It was published on 2026-12-07 from `" . $sha . "`; see the\n"
+                    . "[publication record](docs/releases/1.4.1-publication.md).\n\n", ''],
+                ['At qualification, the active security-supported major line was 1.x; the supported line remains 1.x.', 'At qualification, the active security-supported major line was 1.x.'],
+            ],
+            'CHANGELOG.md' => [
+                ["[Semantic Versioning](https://semver.org/spec/v2.0.0.html). Published dates below use the corresponding\n"
+                    . "GitHub Release publication date in UTC. The latest release is [1.4.1](docs/releases/1.4.1-publication.md);\n"
+                    . "see [release preparation](docs/release-preparation.md) for qualification and publication procedures.\n",
+                    "[Semantic Versioning](https://semver.org/spec/v2.0.0.html). This file's Unreleased section does not\n"
+                    . "publish a version. See [release preparation](docs/release-preparation.md).\n"
+                    . "Published dates below use the corresponding GitHub Release publication date in UTC.\n"],
+                ['## [1.4.1] - 2026-12-07', '## [1.4.1]'],
+                ['[Unreleased]: https://github.com/Maatify/email-delivery/compare/v1.4.1...HEAD', '[Unreleased]: https://github.com/Maatify/email-delivery/compare/v1.4.0...HEAD'],
+                ['[1.4.1]: ' . $release . "\n", ''],
+            ],
+        ];
     }
 
 }

@@ -3,8 +3,8 @@
 [Documentation](README.md) · [Package Reference](reference/PACKAGE_REFERENCE.md) · [1.4.1 changelog](../CHANGELOG.md#141) · [1.4.0 changelog](../CHANGELOG.md#140)
 
 Version 1.4.1 is the Stable 1.x patch release published on 2026-12-07. Its immutable tag and [publication record](releases/1.4.1-publication.md)
-contain the qualified SHA and publication evidence. At qualification, target 1.4.1 was unpublished and the latest published release was 1.4.0
-(published on 2026-12-05); the 1.4.0 immutable tag and [publication record](releases/1.4.0-publication.md)
+contain the qualified SHA and publication evidence. At qualification, target 1.4.1 was unpublished. At qualification, the latest published release was 1.4.0
+(published on 2026-12-05). The 1.4.0 immutable tag and [publication record](releases/1.4.0-publication.md)
 contain its own qualified SHA and publication evidence. The immutable 1.3.0 artifact and [publication record](releases/1.3.0-publication.md),
 and the 1.2.0 artifact and [publication record](releases/1.2.0-publication.md), remain historical evidence. This guide retains the
 preparation, qualification and verification procedures; it does not authorize a future tag, GitHub Release, Packagist
