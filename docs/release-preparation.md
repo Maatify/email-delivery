@@ -13,8 +13,9 @@ publication, or production migration.
 
 For a candidate, `release-target.json`, VERSION, README identity/install boundary, undated CHANGELOG allocation and
 SECURITY lifecycle wording must identify the same target. For 1.4.1 the observed baseline at qualification was 1.4.0, and its
-only change was the worker's `last_error` fix (with its tests and documentation); it had no API, PHP requirement, dependency range or SQL
-change. Review the [1.4.1 semantic review](releases/1.4.1-review.md) and [curated release notes](releases/1.4.1-notes.md).
+only runtime change was the worker's `last_error` fix (with its tests and documentation); it had no API, PHP requirement, dependency range or SQL
+change. The source delta also holds release tooling (`scripts/release/lib.php` and its unit tests, changed by the 1.4.0 reconciliation
+and by this candidate) and documentation, none of it installed runtime behavior. Review the [1.4.1 semantic review](releases/1.4.1-review.md) and [curated release notes](releases/1.4.1-notes.md).
 For 1.4.0 the observed baseline at qualification was 1.3.0, and its
 main changes were the PHPMailer `^7.4.1` security floor and the opt-in SMTP transport `hostname`, with the associated CI,
 test and documentation work; it had no SQL change.
@@ -93,6 +94,11 @@ composer verify:published -- --version=1.4.0 --sha=72934953316cb64d2494a90a7b722
 ```
 
 For 1.3.0, it was `composer verify:published -- --version=1.3.0 --sha=f72addfaff7da1813e2b1005bf706713512e375b`.
+
+Run the local command from a checkout of that exact qualified SHA, so it uses the tooling that release was qualified with. This is
+what the manual workflow does. The identity check now also rejects a guide that names another release as the one it describes, so a
+later checkout's tooling would reject an older release's frozen guides (the published 1.4.0 usage guide names 1.3.0); older tags are
+not verified from a later checkout. Do not change an immutable release to satisfy it.
 
 The equivalent manual workflow is `published-artifact.yml`; its inputs are the exact version and SHA.
 It does not publish. The script creates a fresh external Composer project with controlled environment,
