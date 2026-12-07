@@ -1,6 +1,6 @@
 # Architecture
 
-[Book](README.md) · [Keyed contract](../reference/idempotency.md) · [v1.4.0 publication record](../releases/1.4.0-publication.md)
+[Book](README.md) · [Keyed contract](../reference/idempotency.md) · [v1.4.1 publication record](../releases/1.4.1-publication.md)
 
 This is the current architecture of version 1.4.1. The queue and worker behavior is unchanged
 since 1.3.0 (published 2026-11-23) apart from the `last_error` clearing described in the
