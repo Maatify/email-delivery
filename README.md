@@ -21,14 +21,11 @@ transport through PHPMailer. Applications enqueue work; a separately run worker 
 
 ---
 
-At publication update on 2026-12-05, 1.4.0 became the latest published release (published 2026-12-05 UTC).
-Its release-qualified source is `72934953316cb64d2494a90a7b7225ad617124ac`; see the [publication record](docs/releases/1.4.0-publication.md)
-for CI, release-artifact and external Composer verification evidence.
-
-Release artifact target: **1.4.0**. Publication state **at qualification**: **unpublished**.
-The latest externally published version **at qualification** is [1.3.0](https://github.com/Maatify/email-delivery/releases/tag/v1.3.0),
-published on 2026-11-23 UTC and verified as an exact Composer dist installation (see its
-[publication record](docs/releases/1.3.0-publication.md)). These facts preserve the historical qualification snapshot.
+Release artifact target: **1.4.1**. Publication state **at qualification**: **unpublished**.
+The latest externally published version **at qualification** is [1.4.0](https://github.com/Maatify/email-delivery/releases/tag/v1.4.0),
+published on 2026-12-05 UTC and verified as an exact Composer dist installation (see its
+[publication record](docs/releases/1.4.0-publication.md)). These publication facts are a qualification snapshot;
+they do not assert the package's availability after qualification.
 
 ## Start here
 
@@ -53,7 +50,7 @@ published on 2026-11-23 UTC and verified as an exact Composer dist installation 
 
 Keyed enqueue atomically stores a job and its durable receipt. Repeating the same namespace/key and
 logical content returns the same receipt/job identity. It does **not** guarantee exactly-once SMTP or
-mailbox arrival. Since 1.3.0 (and in 1.4.0), a job whose worker was interrupted after
+mailbox arrival. Since 1.3.0 (and in 1.4.x), a job whose worker was interrupted after
 claiming it is claimed again once its processing lease expires, so it may be sent twice (at-least-once).
 Published 1.2.0 does not include that lease recovery behavior.
 
@@ -74,17 +71,16 @@ DTO fields, enum values, exceptions and behavioral boundaries. Internal helpers 
 ## Installation and dependencies
 
 ```bash
-composer require maatify/email-delivery:1.4.0
+composer require maatify/email-delivery:1.4.1
 ```
 
-The exact 1.4.0 version is available from Packagist. Historical qualification instructions: At qualification, install
-`composer require maatify/email-delivery:1.3.0` until 1.4.0 was published; the command above supersedes it.
-The unpinned command `composer require maatify/email-delivery` resolves to the version Packagist offers at install time.
+Run that exact install command when 1.4.1 is available from Packagist. At qualification, install
+`composer require maatify/email-delivery:1.4.0`. The unpinned command `composer require maatify/email-delivery` resolves to the version Packagist offers at install time.
 
-Version 1.4.0 requires PHP 8.2+, JSON and PDO, plus `maatify/crypto`, Twig, PHPMailer (`^7.4.1`), PSR-3 logging and
+Version 1.4.1 requires PHP 8.2+, JSON and PDO, plus `maatify/crypto`, Twig, PHPMailer (`^7.4.1`), PSR-3 logging and
 `symfony/polyfill-mbstring` (`mb_strcut` without the mbstring extension). Published 1.3.0 accepts PHPMailer `^6.9 || ^7.0`,
-and published 1.2.0 requires `^6.9` and does not declare the polyfill directly; the PHPMailer range of 1.4.0 is not part of either.
-In 1.4.0 PHPMailer is `^7.4.1` only. PHPMailer published no 6.x release that fixes its December 2026
+and published 1.2.0 requires `^6.9` and does not declare the polyfill directly; the PHPMailer range of 1.4.0 and later is not part of either.
+Since 1.4.0 PHPMailer is `^7.4.1` only. PHPMailer published no 6.x release that fixes its December 2026
 security advisories: 6.x and 7.0.0–7.3.0 are affected and 7.4.0 is the first fixed release. The accepted floor is 7.4.1
 (7.4.0 is not affected, but reports itself as 7.3.0 and its tag moved), so 6.x and 7.0.0–7.4.0 are no longer accepted; see
 [PHPMailer 7.4.1 or later](docs/book/transport.md#phpmailer-741-or-later) and

@@ -113,11 +113,12 @@ function consumerProse(string $root, string $path): ?string
 }
 
 /**
- * Once a version is published, a page must not still name an earlier release as the one it describes.
+ * A page must not name an earlier release as the one it describes. Pages say "version X" so that the statement stays
+ * true in the candidate, in the tag and after publication; the check therefore runs in every state.
  *
  * This is a deliberately narrow heuristic, not a semantic parser. It inspects only a page's statements about itself
  * ("This guide describes the released 1.3.0 package", "These examples target 1.3.0", "It follows the published 1.3.0")
- * and the two fixed phrases "current architecture of the released X" and "part of the current X". In a statement about
+ * and the two fixed phrases "current architecture of version X" and "part of version X" (the older "the released X" and "the current X" forms count too). In a statement about
  * itself both "released" and "published" count ("current ... published" is already rejected by the temporal-claim check).
  * A third-person reference such as "the archived guide describes the released 1.3.0 package" is history, not a
  * current-release claim.
@@ -128,8 +129,8 @@ function consumerProse(string $root, string $path): ?string
 function verifyCurrentReleaseClaims(string $root, string $version): void
 {
     $claim = '/(?|\b(?:this|these|it)\b(?:\s+[\w-]+){0,2}?\s+(?:describes?|targets?|follows)\s+(?:the\s+)?(?:(?:released|published)\s+)?(?:version\s+)?(\d+\.\d+\.\d+)\b'
-        . '|\bcurrent architecture of the released (\d+\.\d+\.\d+)\b'
-        . '|\bpart of the current (\d+\.\d+\.\d+)\b)/i';
+        . '|\bcurrent architecture of (?:the released |version )?(\d+\.\d+\.\d+)\b'
+        . '|\bpart of (?:the current|version) (\d+\.\d+\.\d+)\b)/i';
     foreach (requiredFiles($root) as $path) {
         if (isHistoricalRecord($path, $version)) {
             continue;
@@ -145,7 +146,7 @@ function verifyCurrentReleaseClaims(string $root, string $version): void
             throw new RuntimeException('Cannot inspect current-release claims in ' . $path . '.');
         }
         foreach ($matches as $match) {
-            ensure(($match[1] ?? '') === $version, 'Stale current-release claim in ' . $path . ': ' . $match[0] . ' (the published release is ' . $version . ').');
+            ensure(($match[1] ?? '') === $version, 'Stale current-release claim in ' . $path . ': ' . $match[0] . ' (the target release is ' . $version . ').');
         }
     }
 }
@@ -366,9 +367,9 @@ function verifyIdentity(string $root, string $version): void
     }
     ensure(str_contains($security, '**' . $version . '**') && str_contains($security, '| 1.x'), 'Security identity/support is inconsistent.');
     verifyPublicationClaimsAreTemporal($root);
-    if ($published) {
-        verifyCurrentReleaseClaims($root, $version);
-    }
+    // A guide's statement about which release it describes must name the target in every state: version-scoped wording
+    // stays true in the tag and after publication, so the check no longer waits for publication.
+    verifyCurrentReleaseClaims($root, $version);
     ensure(str_contains($security, 'security@maatify.dev'), 'Security lifecycle/reporting mismatch.');
     foreach (['docs/guides/USAGE_GUIDE.md', 'docs/reference/PACKAGE_REFERENCE.md', 'examples/README.md', 'llms.txt', 'CONTRIBUTING.md', 'CODE_OF_CONDUCT.md', 'LICENSE'] as $file) {
         ensure(is_file($root . '/' . $file), 'Required consumer file missing: ' . $file);

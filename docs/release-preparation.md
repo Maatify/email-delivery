@@ -1,9 +1,10 @@
-# Release 1.4.0 preparation and verification
+# Release 1.4.1 preparation and verification
 
-[Documentation](README.md) · [Package Reference](reference/PACKAGE_REFERENCE.md) · [1.4.0 changelog](../CHANGELOG.md#140)
+[Documentation](README.md) · [Package Reference](reference/PACKAGE_REFERENCE.md) · [1.4.1 changelog](../CHANGELOG.md#141) · [1.4.0 changelog](../CHANGELOG.md#140)
 
-Version 1.4.0 is the Stable 1.x release published on 2026-12-05. Its immutable tag and [publication record](releases/1.4.0-publication.md)
-contain the qualified SHA and publication evidence. The immutable 1.3.0 artifact and [publication record](releases/1.3.0-publication.md),
+At qualification, target 1.4.1 was an unpublished Stable 1.x patch release. At qualification, the latest published release was 1.4.0
+(published on 2026-12-05). The 1.4.0 immutable tag and [publication record](releases/1.4.0-publication.md)
+contain its qualified SHA and publication evidence. The immutable 1.3.0 artifact and [publication record](releases/1.3.0-publication.md),
 and the 1.2.0 artifact and [publication record](releases/1.2.0-publication.md), remain historical evidence. This guide retains the
 preparation, qualification and verification procedures; it does not authorize a future tag, GitHub Release, Packagist
 publication, or production migration.
@@ -11,7 +12,11 @@ publication, or production migration.
 ## Candidate content
 
 For a candidate, `release-target.json`, VERSION, README identity/install boundary, undated CHANGELOG allocation and
-SECURITY lifecycle wording must identify the same target. For 1.4.0 the observed baseline at qualification was 1.3.0, and its
+SECURITY lifecycle wording must identify the same target. For 1.4.1 the observed baseline at qualification was 1.4.0, and its
+only runtime change was the worker's `last_error` fix (with its tests and documentation); it had no API, PHP requirement, dependency range or SQL
+change. The source delta also holds release tooling (`scripts/release/lib.php` and its unit tests, changed by the 1.4.0 reconciliation
+and by this candidate) and documentation, none of it installed runtime behavior. Review the [1.4.1 semantic review](releases/1.4.1-review.md) and [curated release notes](releases/1.4.1-notes.md).
+For 1.4.0 the observed baseline at qualification was 1.3.0, and its
 main changes were the PHPMailer `^7.4.1` security floor and the opt-in SMTP transport `hostname`, with the associated CI,
 test and documentation work; it had no SQL change.
 Review the [1.4.0 semantic review](releases/1.4.0-review.md), [curated release notes](releases/1.4.0-notes.md),
@@ -77,7 +82,7 @@ alongside it.
 6. Only after both gates and review pass on that exact main SHA does it become release-qualified. Any later
    commit intended for the same release needs qualification again.
 7. Obtain separate owner authorization for tag/release/publication and use exactly that SHA. Do not move
-   an existing tag. Use curated release notes (for 1.4.0, [these](releases/1.4.0-notes.md)), not a PR-body dump.
+   an existing tag. Use curated release notes (for 1.4.1, [these](releases/1.4.1-notes.md); for 1.4.0, [these](releases/1.4.0-notes.md)), not a PR-body dump.
 
 ## Post-publication verification
 
@@ -89,6 +94,11 @@ composer verify:published -- --version=1.4.0 --sha=72934953316cb64d2494a90a7b722
 ```
 
 For 1.3.0, it was `composer verify:published -- --version=1.3.0 --sha=f72addfaff7da1813e2b1005bf706713512e375b`.
+
+Run the local command from a checkout of that exact qualified SHA, so it uses the tooling that release was qualified with. This is
+what the manual workflow does. The identity check now also rejects a guide that names another release as the one it describes, so a
+later checkout's tooling would reject an older release's frozen guides (the published 1.4.0 usage guide names 1.3.0); older tags are
+not verified from a later checkout. Do not change an immutable release to satisfy it.
 
 The equivalent manual workflow is `published-artifact.yml`; its inputs are the exact version and SHA.
 It does not publish. The script creates a fresh external Composer project with controlled environment,
@@ -116,9 +126,11 @@ available-state accurate in `SECURITY_AUDIT.md`, `docs/README.md`,
 `docs/upgrade.md`, this guide and `docs/releases/1.4.0-notes.md`, and add a publication record. This list is what 1.4.0 needed, not
 an exhaustive one: also search the whole tree, as that reconciliation did, for every page the publication made false. Convert the draft notes
 to the published release notes. Keep `docs/releases/1.4.0-review.md` as a historical preparation snapshot. Re-run
-documentation, example, CI and published-artifact verification after that reconciliation. In the published state
-`check:artifact` also fails when a guide, chapter, example or the current release's own notes or publication record says of itself
-that it describes, targets or follows an earlier release instead of the published one. It is a narrow wording check, not a
+documentation, example, CI and published-artifact verification after that reconciliation. In every state
+(candidate, tag and published source) `check:artifact` also fails when a guide, chapter, example or the current release's own notes or
+publication record says of itself that it describes, targets or follows a release other than the target. It is a narrow wording check, not a
 semantic one: third-person history, the changelog, preparation review snapshots and the records of earlier releases are not
-inspected. Do not
+inspected. For 1.4.1 the reconciliation adds `docs/releases/1.4.1-publication.md` and converts its notes. The guides do not need to move: they already say
+"describes version 1.4.1" (and the examples "target 1.4.1"), which names the target, makes no publication claim and stays true in the tag and
+after publication. The 1.4.0 tag, by contrast, shipped guides that named 1.3.0 until its reconciliation. Do not
 rewrite the immutable release artifact; any tracked correction to it needs a new version.

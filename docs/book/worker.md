@@ -2,7 +2,7 @@
 
 [Book](README.md) · [Worker setup](../how-to/setup-worker.md) · [Retry details](retry-mechanism.md)
 
-This chapter describes the released 1.4.0 worker, published on 2026-12-05. Its connection recovery,
+This chapter describes the version 1.4.1 worker. Its connection recovery,
 processing lease, and entity-type-scoped batch behavior were introduced in 1.3.0 and are not part of published 1.2.0.
 
 `EmailQueueWorker::processBatch(int $limit=50): void` processes one batch; it is not a daemon.
@@ -34,7 +34,7 @@ before anything is claimed. The worker never changes the mode. The worker's tran
    attempt are settled `failed` (`processing_lease_expired`) without a send. Commit before external work.
 5. Per row: renew the lease and confirm this attempt still owns the row, then decrypt recipient/payload,
    decode JSON, inject `lang` from payload language, render and call transport.
-6. On a returned transport call, record `sent` and, in the same UPDATE, set `last_error` to an empty string. If that
+6. On a returned transport call, record `sent` and, from 1.4.1, in the same UPDATE set `last_error` to an empty string. If that
    UPDATE did not take effect the prior error stays (see the lease contract below); if only its acknowledgement was
    lost, the outcome is uncertain to the worker and a row that was updated is already cleared. Handled row
    failures are retried or marked `failed` and store their error in `last_error`.

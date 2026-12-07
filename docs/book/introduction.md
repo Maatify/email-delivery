@@ -2,7 +2,7 @@
 
 [Book](README.md) · [Documentation](../README.md) · [v1.4.0 publication record](../releases/1.4.0-publication.md)
 
-This introduction describes released version 1.4.0, published on 2026-12-05.
+This introduction describes version 1.4.1.
 
 Maatify Email Delivery is a channel-owned queue/render/SMTP library. It does not decide why to notify,
 authenticate tenants, read application notification tables or supply an HTTP server.

@@ -3,8 +3,8 @@
 [Usage Guide](../guides/USAGE_GUIDE.md) · [Examples](../../examples/README.md) · [Schema adoption](../upgrade.md)
 
 This is the canonical supported public/runtime/behavioral reference and complete Public Runtime API
-inventory for this package. It describes the released **1.4.0** contract and identifies the earlier **1.3.0** and **1.2.0**
-contracts where relevant. Version 1.4.0 was published on 2026-12-05; see its [publication record](../releases/1.4.0-publication.md).
+inventory for this package. It describes the **1.4.1** contract and identifies the earlier **1.4.0**, **1.3.0** and **1.2.0**
+contracts where relevant. See the [1.4.0 publication record](../releases/1.4.0-publication.md) for that earlier release.
 Exact package/dependency/platform/autoload facts remain owned by [composer.json](../../composer.json).
 The specialized [keyed reference](idempotency.md) and [synthetic reference](synthetic-recording.md)
 are normative constituent chapters of this reference within their named scopes; their detailed rules
@@ -129,7 +129,7 @@ column (detected per batch) the lease is compared as instants and stamped exactl
 sent again; at the cap it is settled `failed` with `processing_lease_expired`. The claim reads through
 `idx_email_queue_claim` from schema 005; without it the claim's candidate reads scan the table. Either way it
 locks only its candidates, by primary key. A repeat after a lost
-acknowledgement keeps the first `sent_at` and `retry_after`. `last_error` holds the last stored error (a prior
+acknowledgement keeps the first `sent_at` and `retry_after`. From 1.4.1, `last_error` holds the last stored error (a prior
 error may remain while a job is pending, processing or `failed`); the `sent` write sets it to an empty string when
 it takes effect and leaves `attempts` unchanged (after a lost acknowledgement the outcome is uncertain to the worker; a
 row that was updated is already cleared). Previously `sent` rows are not automatically backfilled, and the error is also

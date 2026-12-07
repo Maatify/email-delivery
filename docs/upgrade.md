@@ -2,8 +2,8 @@
 
 [Documentation](README.md) · [API contract](reference/idempotency.md) · [Release preparation](release-preparation.md) · [1.4.0 publication record](releases/1.4.0-publication.md) · [1.3.0 publication record](releases/1.3.0-publication.md)
 
-These instructions cover fresh installs and upgrades to the released 1.4.0 package (published 2026-12-05) and, in the sections
-marked as such, the earlier 1.3.0 package (published 2026-11-23).
+These instructions cover fresh installs and upgrades to version 1.4.1 and, in the sections marked as such, the earlier 1.4.0
+package (published 2026-12-05) and 1.3.0 package (published 2026-11-23).
 
 Apply the package-owned MySQL/MariaDB SQL before adopting keyed enqueue. The package does not
 run migrations, silently ALTER incompatible tables, backfill identities or deduplicate old content.
@@ -163,6 +163,13 @@ the sender's domain or a subdomain of it, so that an internal host name does not
   is built. The rule is no promise that a relay accepts the name.
 
 See [host identity](book/transport.md#host-identity) and [ADR-014](ADR-014-Transport-Host-Identity.md).
+
+## `last_error` cleared on send — 1.4.1
+
+No SQL change and nothing to configure. From 1.4.1 the worker sets `last_error` to an empty string in the same UPDATE that sets
+`status = 'sent'`, so a job that failed temporarily and then sent no longer keeps its old error text. The empty string is valid for
+a `NOT NULL DEFAULT ''` column and for the package's nullable one; `attempts` is unchanged. Rows already `sent` are not automatically backfilled,
+and the package provides no backfill. See the [worker book](book/worker.md) and the [package reference](reference/PACKAGE_REFERENCE.md).
 
 ## Worker processing lease — 1.3.0
 
