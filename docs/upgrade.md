@@ -1,8 +1,8 @@
 # Schema installation and upgrade
 
-[Documentation](README.md) · [API contract](reference/idempotency.md) · [Release preparation](release-preparation.md) · [1.4.0 publication record](releases/1.4.0-publication.md) · [1.3.0 publication record](releases/1.3.0-publication.md)
+[Documentation](README.md) · [API contract](reference/idempotency.md) · [Release preparation](release-preparation.md) · [1.4.1 publication record](releases/1.4.1-publication.md) · [1.4.0 publication record](releases/1.4.0-publication.md) · [1.3.0 publication record](releases/1.3.0-publication.md)
 
-These instructions cover fresh installs and upgrades to version 1.4.1 and, in the sections marked as such, the earlier 1.4.0
+These instructions cover fresh installs and upgrades to version 1.4.1 (published 2026-12-07) and, in the sections marked as such, the earlier 1.4.0
 package (published 2026-12-05) and 1.3.0 package (published 2026-11-23).
 
 Apply the package-owned MySQL/MariaDB SQL before adopting keyed enqueue. The package does not

@@ -7,5 +7,8 @@
   "published_baseline_at_qualification": "1.4.0",
   "supported_major_line": "1.x",
   "presentation_standard_ref": "698b0735c58ee388d650542336989b90e06d7003",
-  "publication_state_in_this_snapshot": "unpublished"
+  "publication_state_in_this_snapshot": "published",
+  "published_at": "2026-12-07T02:04:15Z",
+  "qualified_sha": "458e4e3f9d4d7e4153497776ee048ed328a100d0",
+  "publication_evidence_url": "https://github.com/Maatify/email-delivery/releases/download/v1.4.1/publication-verification.json"
 }

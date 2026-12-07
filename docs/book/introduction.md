@@ -1,6 +1,6 @@
 # Introduction
 
-[Book](README.md) · [Documentation](../README.md) · [v1.4.0 publication record](../releases/1.4.0-publication.md)
+[Book](README.md) · [Documentation](../README.md) · [v1.4.1 publication record](../releases/1.4.1-publication.md)
 
 This introduction describes version 1.4.1.
 
@@ -20,5 +20,5 @@ are different facts.
 
 Start with [schema adoption](../upgrade.md), then [enqueue](../how-to/send-email.md) and
 [worker composition](../how-to/setup-worker.md). Additions are listed under [1.2.0](../../CHANGELOG.md#120),
-[1.3.0](../../CHANGELOG.md#130) and [1.4.0](../../CHANGELOG.md#140). The publication evidence of
-[1.2.0](../releases/1.2.0-publication.md), [1.3.0](../releases/1.3.0-publication.md) and [1.4.0](../releases/1.4.0-publication.md) is recorded separately.
+[1.3.0](../../CHANGELOG.md#130), [1.4.0](../../CHANGELOG.md#140) and [1.4.1](../../CHANGELOG.md#141). The publication evidence of
+[1.2.0](../releases/1.2.0-publication.md), [1.3.0](../releases/1.3.0-publication.md), [1.4.0](../releases/1.4.0-publication.md) and [1.4.1](../releases/1.4.1-publication.md) is recorded separately.
